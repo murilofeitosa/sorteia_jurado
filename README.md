@@ -19,7 +19,7 @@ O sistema está dividido em três seções intuitivas que guiam o usuário atrav
 
 2.  **🎲 Sorteio do Conselho de Sentença:**
     * **Sorteio Dinâmico:** Sorteia um jurado por vez, com o gerador aleatório criptográfico do navegador.
-    * **Gerenciamento de Recusas:** Consulta primeiro a defesa e depois o Ministério Público (CPP, art. 468), com limite de três recusas para cada parte.
+    * **Gerenciamento de Recusas:** Consulta primeiro a defesa e depois o Ministério Público (CPP, art. 468), com três recusas para cada acusado e três para o Ministério Público. Havendo vários réus, o juiz pode fixar outro limite para o MP.
     * **Registro do Sorteio:** Guarda data e hora de cada sorteio, decisão, correção e reinício, e permite baixar tudo em `.txt`.
     * **Painel em Tempo Real:** Exibe de forma clara e instantânea a composição do Conselho de Sentença, os jurados recusados e os impedidos, garantindo transparência ao processo.
 
@@ -46,9 +46,12 @@ O sistema é construído como uma aplicação web estática, totalmente independ
 
 #### **Limitações**
 
-* Com vários réus e defesas distintas, o sistema controla um único limite de três recusas para a defesa.
-* Os dados ficam no navegador usado, sem criptografia. O registro ajuda na conferência, mas não é à prova de adulteração. Em computador compartilhado, use "Apagar dados da sessão" ao terminar.
-* A ata é um rascunho: revise todo o texto antes de assinar.
+* Os dados ficam no navegador usado, sem criptografia. A ata cita o código SHA-256 do registro do sorteio: se o arquivo for alterado depois, o código não confere. Isso não impede alteração feita antes de gerar a ata. Em computador compartilhado, use "Apagar dados da sessão" ao terminar.
+* A ata só afirma o que foi informado ou marcado no formulário. Ainda assim é um rascunho: revise todo o texto antes de assinar.
+
+#### **Como conferir o registro do sorteio**
+
+No Windows, rode `certutil -hashfile NOME_DO_ARQUIVO.txt SHA256` e compare com o código citado na ata.
 
 #### **Testes**
 

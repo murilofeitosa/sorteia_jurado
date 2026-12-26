@@ -242,7 +242,7 @@
 
         .resultado-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
             gap: 20px;
             margin-top: 20px;
         }
@@ -357,6 +357,19 @@
             font-size: 1em;
         }
 
+        .ato {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .ato input {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
         .btn-desfazer {
             margin-top: 20px;
         }
@@ -416,6 +429,20 @@
             </div>
             
             <div class="section">
+                <h3>Acusados</h3>
+                <p style="margin-bottom: 15px;">Informe todos antes do sorteio: cada acusado tem 3 recusas próprias, mesmo com defensor comum.</p>
+                <div class="form-group">
+                    <label>Acusado(s):</label>
+                    <div id="acusados-container">
+                        <div class="dynamic-field-container">
+                            <input type="text" class="nome-acusado" placeholder="Nome completo do réu">
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-add-field" onclick="adicionarAcusado()">+ Adicionar outro réu</button>
+                </div>
+            </div>
+
+            <div class="section">
                 <h3>Lista de Jurados Convocados</h3>
                 <div class="form-group">
                     <label>Digite os nomes dos jurados (um por linha):</label>
@@ -436,6 +463,10 @@
         <div id="sorteio" class="tab-content">
             <div class="section">
                 <h3>Sorteio do Conselho de Sentença</h3>
+                <div class="form-group">
+                    <label for="limite-mp">Limite de recusas do Ministério Público (acima de 3, só se o juiz fixar, havendo vários réus):</label>
+                    <input type="number" id="limite-mp" min="3" value="3">
+                </div>
                 <div style="text-align: center; margin-bottom: 30px;">
                     <button class="btn btn-success" id="btn-iniciar-sorteio" onclick="iniciarSorteio()" style="font-size: 1.3em; padding: 20px 40px;">
                         🎲 INICIAR SORTEIO DO CONSELHO
@@ -522,15 +553,6 @@
                         <input type="text" id="oab" placeholder="Ex: 12345/CE">
                     </div>
                     
-                    <div class="form-group">
-                        <label>Acusado(s):</label>
-                        <div id="acusados-container">
-                            <div class="dynamic-field-container">
-                                <input type="text" class="nome-acusado" placeholder="Nome completo do réu">
-                            </div>
-                        </div>
-                        <button type="button" class="btn btn-add-field" onclick="adicionarAcusado()">+ Adicionar outro réu</button>
-                    </div>
                 </div>
 
                 <div class="section">
@@ -542,6 +564,18 @@
                     <div class="form-group">
                         <label>Fundamento da Dispensa:</label>
                         <textarea id="fundamento-dispensa" placeholder="Justificativa legal para as dispensas" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="houve-sancao">Houve sanção aos jurados ausentes sem justificativa?</label>
+                        <select id="houve-sancao">
+                            <option value="">Selecione</option>
+                            <option>Não</option>
+                            <option>Sim</option>
+                        </select>
+                    </div>
+                    <div class="form-group condicional" data-se="houve-sancao" data-vale="Sim">
+                        <label for="sancao-ausentes">Sanção aplicada:</label>
+                        <textarea id="sancao-ausentes" rows="2"></textarea>
                     </div>
                     <div class="form-row">
                         <div class="form-group">
@@ -563,11 +597,45 @@
                 </div>
 
                 <div class="section">
+                    <h3>Atos Praticados na Sessão</h3>
+                    <p style="margin-bottom: 15px;">Marque só o que ocorreu. O que não for marcado não entra na ata.</p>
+                    <div id="lista-atos"></div>
+                </div>
+
+                <div class="section">
                     <h3>Instrução Plenária</h3>
+                    <div class="form-group">
+                        <label for="houve-gravacao">Houve gravação audiovisual?</label>
+                        <select id="houve-gravacao">
+                            <option value="">Selecione</option>
+                            <option>Não</option>
+                            <option>Sim</option>
+                        </select>
+                    </div>
+                    <div class="form-group condicional" data-se="houve-gravacao" data-vale="Sim">
+                        <label for="sistema-gravacao">Sistema usado na gravação:</label>
+                        <textarea id="sistema-gravacao" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="interrogatorio">Como foi o interrogatório?</label>
+                        <select id="interrogatorio">
+                            <option value="">Selecione</option>
+                            <option>Respondeu às perguntas</option>
+                            <option>Respondeu em parte</option>
+                            <option>Ficou em silêncio</option>
+                            <option>Acusado ausente</option>
+                            <option>Outra situação</option>
+                        </select>
+                    </div>
+                    <div class="form-group condicional" data-se="interrogatorio" data-vale="Outra situação">
+                        <label for="interrogatorio-descricao">Descreva o interrogatório (use também quando os réus agiram de modo diferente):</label>
+                        <textarea id="interrogatorio-descricao" rows="2"></textarea>
+                    </div>
                     <div class="form-row">
                         <div class="form-group">
                             <label>Há vítima a ser ouvida?</label>
                             <select id="ha-vitima" onchange="mostrarVitima()">
+                                <option value="">Selecione</option>
                                 <option value="Não">Não</option>
                                 <option value="Sim">Sim</option>
                             </select>
@@ -581,6 +649,7 @@
                     <div class="form-group">
                         <label>Há testemunhas/informantes?</label>
                         <select id="ha-testemunhas" onchange="mostrarTestemunhas()">
+                            <option value="">Selecione</option>
                             <option value="Não">Não</option>
                             <option value="Sim">Sim</option>
                         </select>
@@ -688,6 +757,7 @@
                     <div class="form-group">
                         <label>Houve réplica?</label>
                         <select id="houve-replica" onchange="mostrarReplica()">
+                            <option value="">Selecione</option>
                             <option value="Não">Não</option>
                             <option value="Sim">Sim</option>
                         </select>
@@ -704,7 +774,19 @@
                                 <input type="time" id="hora-replica-fim">
                             </div>
                         </div>
-                        <div class="form-row">
+                    <div class="form-group">
+                        <label for="teor-replica">O que o MP sustentou na réplica:</label>
+                        <textarea id="teor-replica" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="houve-treplica">Houve tréplica?</label>
+                        <select id="houve-treplica">
+                            <option value="">Selecione</option>
+                            <option>Não</option>
+                            <option>Sim</option>
+                        </select>
+                    </div>
+                        <div class="form-row condicional" data-se="houve-treplica" data-vale="Sim">
                             <div class="form-group">
                                 <label>Horário início tréplica:</label>
                                 <input type="time" id="hora-treplica-inicio">
@@ -714,25 +796,53 @@
                                 <input type="time" id="hora-treplica-fim">
                             </div>
                         </div>
+                    <div class="form-group condicional" data-se="houve-treplica" data-vale="Sim">
+                        <label for="teor-treplica">O que a defesa sustentou na tréplica:</label>
+                        <textarea id="teor-treplica" rows="2"></textarea>
+                    </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="ha-esclarecimento">Os jurados pediram esclarecimentos após os debates?</label>
+                        <select id="ha-esclarecimento">
+                            <option value="">Selecione</option>
+                            <option>Não</option>
+                            <option>Sim</option>
+                        </select>
+                    </div>
+                    <div class="form-group condicional" data-se="ha-esclarecimento" data-vale="Sim">
+                        <label for="esclarecimento-jurados">Esclarecimento pedido e resposta:</label>
+                        <textarea id="esclarecimento-jurados" rows="2"></textarea>
                     </div>
                 </div>
 
                 <div class="section">
                     <h3>Resultado do Julgamento</h3>
                     <div class="form-group">
-                        <label>Resultado:</label>
-                        <select id="resultado-julgamento" onchange="atualizarTextoSentenca()">
-                            <option value="Condenação">Condenação</option>
-                            <option value="Absolvição">Absolvição</option>
+                        <label for="local-votacao">Onde ocorreu a votação?</label>
+                        <select id="local-votacao">
+                            <option value="">Selecione</option>
+                            <option>Sala especial</option>
+                            <option>Plenário, sem o público</option>
                         </select>
                     </div>
-                    <div class="alert alert-success" id="texto-sentenca">
-                        Terminada a votação e assinado o termo, o MM. Juiz de Direito determinou a abertura das portas para que o público retornasse ao salão do júri e leu a SENTENÇA CONDENATÓRIA, em voz alta, tornando público o julgado.
+                    <div class="form-group">
+                        <label>Resultado:</label>
+                        <select id="resultado-julgamento">
+                            <option value="">Selecione</option>
+                            <option value="Condenação">Condenação</option>
+                            <option value="Absolvição">Absolvição</option>
+                            <option value="Desclassificação">Desclassificação</option>
+                            <option value="Outro">Outro ou diferente para cada réu</option>
+                        </select>
                     </div>
-                    
+                    <div class="form-group condicional" data-se="resultado-julgamento" data-vale="Desclassificação|Outro">
+                        <label for="resultado-descricao">Descreva o resultado:</label>
+                        <textarea id="resultado-descricao" rows="2"></textarea>
+                    </div>
                     <div class="form-group">
                         <label>Houve manifestação de recurso?</label>
                         <select id="houve-recurso" onchange="mostrarRecurso()">
+                            <option value="">Selecione</option>
                             <option value="Não">Não</option>
                             <option value="Sim">Sim</option>
                         </select>
@@ -762,6 +872,14 @@
                             <textarea id="decisao-recurso" rows="4"></textarea>
                             <button type="button" class="btn btn-add-field" onclick="usarDecisaoPadrao()">Usar texto padrão de recebimento</button>
                         </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>Outras Ocorrências</h3>
+                    <div class="form-group">
+                        <label for="outras-ocorrencias">Incidentes e outros fatos a constar da ata (opcional):</label>
+                        <textarea id="outras-ocorrencias" rows="2"></textarea>
                     </div>
                 </div>
 
@@ -821,17 +939,25 @@
                 s.eventos.push({ hora: new Date().toISOString(), tipo, jurado: jurado || '', detalhe: detalhe || '' });
             }
 
-            function criar(presentes, eventosAnteriores) {
+            // reus: um nome por acusado. Cada um tem suas próprias recusas, mesmo com defensor comum.
+            // limiteMP: 3 por padrão. O juiz pode fixar outro número quando há vários réus.
+            function criar(presentes, reus, limiteMP, eventosAnteriores) {
+                if (!reus.length) throw new Error('Informe os acusados antes do sorteio. Cada um tem direito a 3 recusas.');
+                const maximo = LIMITE_RECUSAS * reus.length;
+                if (!Number.isInteger(limiteMP) || limiteMP < LIMITE_RECUSAS || limiteMP > maximo) {
+                    throw new Error(`O limite de recusas do Ministério Público deve ficar entre ${LIMITE_RECUSAS} e ${maximo}.`);
+                }
                 if (presentes.length < QUORUM) {
                     throw new Error(`Há ${presentes.length} jurados presentes. A sessão só pode ser instalada com pelo menos ${QUORUM} (CPP, art. 463).`);
                 }
                 const s = {
+                    reus: [...reus], limiteMP, vez: 0,
                     presentes: [...presentes], urna: [...presentes], conselho: [],
                     recusadosDefesa: [], recusadosAcusacao: [], impedidos: [],
                     sorteado: null, fase: 'sortear', desfazer: [],
                     eventos: copiar(eventosAnteriores || [])
                 };
-                anotar(s, 'Início do sorteio', '', `${presentes.length} jurados na urna: ${presentes.join('; ')}`);
+                anotar(s, 'Início do sorteio', '', `${presentes.length} jurados na urna: ${presentes.join('; ')}. Acusados: ${reus.join('; ')}. Recusas: ${LIMITE_RECUSAS} por acusado e ${limiteMP} do Ministério Público`);
                 return s;
             }
 
@@ -860,7 +986,7 @@
                     anotar(s, 'Conselho de Sentença formado', '', s.conselho.join('; '));
                 } else if (s.conselho.length + s.urna.length < VAGAS) {
                     s.fase = 'insuficiente';
-                    anotar(s, 'Número insuficiente de jurados', '', 'Não é possível completar 7 jurados (CPP, art. 471)');
+                    anotar(s, 'Número insuficiente de jurados', '', 'Não é possível completar 7 jurados (CPP, arts. 469, § 1º, e 471)');
                 } else {
                     s.fase = 'sortear';
                 }
@@ -872,13 +998,16 @@
                 encerrarJurado(s);
             }
 
-            // Passa à próxima parte que ainda pode recusar: primeiro a defesa, depois o MP.
-            function avancar(s, proxima) {
-                if (proxima === 'defesa') {
-                    if (s.recusadosDefesa.length < LIMITE_RECUSAS) { s.fase = 'defesa'; return; }
-                    anotar(s, 'Defesa sem recusas restantes', s.sorteado);
+            const recusasDoReu = (s, i) => s.recusadosDefesa.filter(r => r.reu === i).length;
+            const nomeDefesa = (s, i) => s.reus.length === 1 ? 'Defesa' : `Defesa de ${s.reus[i]}`;
+
+            // Passa à próxima parte que ainda pode recusar: a defesa de cada réu e depois o MP.
+            function avancar(s, reu) {
+                for (let i = reu; i < s.reus.length; i++) {
+                    if (recusasDoReu(s, i) < LIMITE_RECUSAS) { s.vez = i; s.fase = 'defesa'; return; }
+                    anotar(s, `${nomeDefesa(s, i)} sem recusas restantes`, s.sorteado);
                 }
-                if (s.recusadosAcusacao.length < LIMITE_RECUSAS) { s.fase = 'acusacao'; return; }
+                if (s.recusadosAcusacao.length < s.limiteMP) { s.fase = 'acusacao'; return; }
                 anotar(s, 'Ministério Público sem recusas restantes', s.sorteado);
                 aceitar(s);
             }
@@ -887,7 +1016,7 @@
                 exigirFase(s, 'impedimento');
                 guardar(s);
                 anotar(s, 'Sem impedimento', s.sorteado);
-                avancar(s, 'defesa');
+                avancar(s, 0);
             }
 
             function excluir(s, motivo) {
@@ -903,14 +1032,15 @@
                 exigirFase(s, parte);
                 if (decisao !== 'aceita' && decisao !== 'recusa') throw new Error('Decisão inválida.');
                 guardar(s);
-                const nome = parte === 'defesa' ? 'Defesa' : 'Ministério Público';
+                const nome = parte === 'defesa' ? nomeDefesa(s, s.vez) : 'Ministério Público';
                 if (decisao === 'recusa') {
-                    (parte === 'defesa' ? s.recusadosDefesa : s.recusadosAcusacao).push(s.sorteado);
+                    if (parte === 'defesa') s.recusadosDefesa.push({ nome: s.sorteado, reu: s.vez });
+                    else s.recusadosAcusacao.push(s.sorteado);
                     anotar(s, `Recusa imotivada: ${nome}`, s.sorteado);
                     encerrarJurado(s);
                 } else {
                     anotar(s, `Aceito: ${nome}`, s.sorteado);
-                    if (parte === 'defesa') avancar(s, 'acusacao'); else aceitar(s);
+                    if (parte === 'defesa') avancar(s, s.vez + 1); else aceitar(s);
                 }
             }
 
@@ -922,7 +1052,204 @@
                 anotar(s, 'Última decisão desfeita', s.sorteado);
             }
 
-            return { QUORUM, VAGAS, LIMITE_RECUSAS, MOTIVOS, indiceAleatorio, criar, sortear, semImpedimento, excluir, manifestar, desfazer };
+            return { QUORUM, VAGAS, LIMITE_RECUSAS, MOTIVOS, recusasDoReu, nomeDefesa, indiceAleatorio, criar, sortear, semImpedimento, excluir, manifestar, desfazer };
+        })();
+    </script>
+
+    <script id="nucleo-ata">
+        // Texto da ata, sem acesso à página. Testado em tests/ata.test.js.
+        // Regra: a ata só afirma o que foi informado ou marcado no formulário.
+        const Ata = (function () {
+            // Atos que a ata só menciona se marcados. "lei" indica os previstos no CPP.
+            const ATOS = [
+                { id: 'ato-urna', nome: 'Verificação das cédulas na urna', lei: 'arts. 462 e 467' },
+                { id: 'ato-recolhimento', nome: 'Recolhimento das testemunhas em local separado', lei: 'art. 460' },
+                { id: 'ato-video', nome: 'Exibição do vídeo institucional do CNJ aos jurados' },
+                { id: 'ato-advertencia-jurados', nome: 'Advertência aos jurados sobre impedimentos e incomunicabilidade', lei: 'art. 466' },
+                { id: 'ato-compromisso', nome: 'Compromisso dos jurados', lei: 'art. 472' },
+                { id: 'ato-copias', nome: 'Entrega de cópias da pronúncia e do relatório aos jurados', lei: 'art. 472, parágrafo único' },
+                { id: 'ato-explicacao-pronuncia', nome: 'Explicação do juiz sobre a natureza da pronúncia (texto padrão)' },
+                { id: 'ato-entrevista', nome: 'Entrevista reservada do acusado com o defensor' },
+                { id: 'ato-silencio', nome: 'Informação sobre o direito ao silêncio' },
+                { id: 'ato-advertencia-debates', nome: 'Advertência às partes sobre os arts. 478 e 479 do CPP' },
+                { id: 'ato-quesitos', nome: 'Leitura e explicação dos quesitos', lei: 'art. 484' },
+                { id: 'ato-advertencia-votacao', nome: 'Advertência antes da votação', lei: 'art. 485, § 2º' },
+                { id: 'ato-cedulas', nome: 'Votação com cédulas e duas urnas', lei: 'arts. 486 e 487' }
+            ];
+            const semPonto = t => String(t).trim().replace(/[.\s]+$/, '');
+
+            // Lista o que falta informar. "ausentesSemJustificativa" define se a sanção é perguntada.
+            function pendencias(d, ausentesSemJustificativa) {
+                const falta = [];
+                const exige = (id, texto) => { if (!d[id]) falta.push(texto); };
+                exige('numero-sessao', 'o número da sessão');
+                exige('data-sessao', 'a data da sessão');
+                exige('hora-sessao', 'a hora da sessão');
+                exige('nome-juiz', 'o nome do juiz');
+                exige('nome-promotor', 'o nome do promotor');
+                exige('nome-defensor', 'o nome do defensor');
+                if (ausentesSemJustificativa.length) {
+                    exige('houve-sancao', 'se houve sanção aos jurados ausentes sem justificativa');
+                    if (d['houve-sancao'] === 'Sim') exige('sancao-ausentes', 'qual sanção foi aplicada aos ausentes');
+                }
+                if (d['suplentes'] === 'Sim') exige('nomes-suplentes', 'os nomes dos suplentes');
+                exige('houve-gravacao', 'se houve gravação audiovisual');
+                if (d['houve-gravacao'] === 'Sim') exige('sistema-gravacao', 'o sistema usado na gravação');
+                exige('ha-vitima', 'se a vítima foi ouvida');
+                if (d['ha-vitima'] === 'Sim') exige('nome-vitima', 'o nome da vítima');
+                exige('ha-testemunhas', 'se houve testemunhas ou informantes');
+                if (d['ha-testemunhas'] === 'Sim' && !['testemunhas-acusacao', 'informantes-acusacao', 'testemunhas-defesa', 'informantes-defesa'].some(id => d[id])) {
+                    falta.push('os nomes das testemunhas ou informantes');
+                }
+                exige('interrogatorio', 'como foi o interrogatório');
+                if (d['interrogatorio'] === 'Outra situação') exige('interrogatorio-descricao', 'a descrição do interrogatório');
+                exige('ha-diligencia', 'se houve pedido de diligência ou leitura de peças');
+                if (d['ha-diligencia'] === 'Sim') {
+                    exige('qual-diligencia', 'qual diligência foi requerida');
+                    exige('diligencia-deferida', 'se a diligência foi deferida');
+                    exige('fundamento-diligencia', 'os fundamentos da decisão sobre a diligência');
+                }
+                exige('hora-mp-inicio', 'o início da fala do MP');
+                exige('hora-mp-fim', 'o fim da fala do MP');
+                exige('pedido-mp', 'o pedido do MP');
+                exige('hora-defesa-inicio', 'o início da fala da defesa');
+                exige('hora-defesa-fim', 'o fim da fala da defesa');
+                exige('pedido-defesa', 'o pedido da defesa');
+                exige('houve-replica', 'se houve réplica');
+                if (d['houve-replica'] === 'Sim') {
+                    exige('hora-replica-inicio', 'o início da réplica');
+                    exige('hora-replica-fim', 'o fim da réplica');
+                    exige('teor-replica', 'o que o MP sustentou na réplica');
+                    exige('houve-treplica', 'se houve tréplica');
+                    if (d['houve-treplica'] === 'Sim') {
+                        exige('hora-treplica-inicio', 'o início da tréplica');
+                        exige('hora-treplica-fim', 'o fim da tréplica');
+                        exige('teor-treplica', 'o que a defesa sustentou na tréplica');
+                    }
+                }
+                exige('ha-esclarecimento', 'se os jurados pediram esclarecimentos');
+                if (d['ha-esclarecimento'] === 'Sim') exige('esclarecimento-jurados', 'o esclarecimento pedido e a resposta');
+                exige('ha-reclamacao-quesitos', 'se houve reclamação sobre os quesitos');
+                if (d['ha-reclamacao-quesitos'] === 'Sim') exige('reclamacao-quesitos', 'o teor da reclamação sobre os quesitos');
+                exige('local-votacao', 'onde ocorreu a votação');
+                exige('resultado-julgamento', 'o resultado do julgamento');
+                if (['Desclassificação', 'Outro'].includes(d['resultado-julgamento'])) exige('resultado-descricao', 'a descrição do resultado');
+                exige('houve-recurso', 'se houve recurso em plenário');
+                if (d['houve-recurso'] === 'Sim') {
+                    exige('fundamento-recurso', 'o fundamento do recurso');
+                    exige('alegacao-recurso', 'a alegação do recorrente');
+                }
+                if (d['proxima-sessao'] === 'Sim') {
+                    exige('data-proxima-sessao', 'a data da próxima sessão');
+                    exige('hora-proxima-sessao', 'a hora da próxima sessão');
+                }
+                return falta;
+            }
+
+            function hora(v) {
+                const [h, m] = v.split(':').map(Number);
+                return m ? `${h}h${String(m).padStart(2, '0')}min` : `${h}h`;
+            }
+            const data = v => v.split('-').reverse().join('/');
+
+            function montar(d, { presentes, semJustificativa, justificadas, sorteio, reus, registro }) {
+                const p = [];
+                const t = id => semPonto(d[id] || '');
+                const defensor = `${d['tipo-defensor']} ${d['nome-defensor']}${d['tipo-defensor'] === 'Advogado(a)' && d['oab'] ? ' - OAB/' + d['oab'] : ''}`;
+                const acusados = reus.join(', ');
+
+                p.push(`ATA DA ${d['numero-sessao']}ª SESSÃO DE JULGAMENTO DO TRIBUNAL DO JÚRI`);
+                p.push(`Aos ${data(d['data-sessao'])}, às ${hora(d['hora-sessao'])}, nesta cidade e Comarca de ${d['comarca']} (${d['unidade-judiciaria']}), Estado do Ceará, em plenário, presentes o MM. Juiz de Direito, ${d['nome-juiz']}, o representante do Ministério Público, ${d['nome-promotor']}, o ${defensor}, e os Senhores Jurados abaixo identificados, foram instalados os trabalhos para o julgamento dos autos de Ação Penal nº ${d['numero-processo']}, em que figura(m) como acusado(s) ${acusados}.`);
+
+                p.push(`Feita a chamada nominal dos jurados convocados, compareceram: ${presentes.join(', ')}.`);
+                if (justificadas.length) p.push(`Deixaram de comparecer, com justificativa, os jurados: ${justificadas.join(', ')}.`);
+                if (semJustificativa.length) {
+                    p.push(`Deixaram de comparecer, sem justificativa, os jurados: ${semJustificativa.join(', ')}. ${d['houve-sancao'] === 'Sim' ? `Sanção aplicada: ${t('sancao-ausentes')}.` : 'Não foi aplicada sanção.'}`);
+                }
+                if (t('jurados-dispensados')) p.push(`Foram dispensados, a requerimento, os jurados: ${t('jurados-dispensados')}.`);
+                if (t('fundamento-dispensa')) p.push(`Fundamento da dispensa: ${t('fundamento-dispensa')}.`);
+                if (d['suplentes'] === 'Sim') p.push(`Foram sorteados suplentes: ${t('nomes-suplentes')}.`);
+                if (d['ato-recolhimento']) p.push('O MM. Juiz Presidente determinou que as testemunhas fossem recolhidas a lugar onde umas não pudessem ouvir os depoimentos das outras.');
+                if (t('testemunhas-dispensadas')) p.push(`De comum acordo, as partes dispensaram a oitiva das testemunhas ${t('testemunhas-dispensadas')}, o que foi homologado pelo juízo.`);
+                p.push(d['houve-gravacao'] === 'Sim'
+                    ? `Os atos da instrução foram registrados em gravação audiovisual, pelo sistema ${t('sistema-gravacao')}.`
+                    : 'Não houve gravação audiovisual dos atos da instrução.');
+                if (d['ato-video']) p.push('Antes do sorteio dos jurados, em atenção ao art. 5º da Recomendação nº 55, de 08/10/2019, do CNJ, foi exibido o vídeo institucional elaborado por aquele órgão.');
+                if (d['ato-urna']) p.push('O MM. Juiz Presidente verificou que a urna continha as cédulas com os nomes dos jurados.');
+                if (d['ato-advertencia-jurados']) p.push('Antes do sorteio do Conselho de Sentença, o MM. Juiz advertiu os jurados quanto às hipóteses de impedimento, suspeição e incompatibilidade, bem como de que, uma vez sorteados, não poderiam comunicar-se entre si e com outrem, nem manifestar sua opinião sobre o processo, sob pena de exclusão do Conselho e multa de 1 (um) a 10 (dez) salários mínimos.');
+
+                p.push(`Realizado o sorteio, compuseram o Conselho de Sentença os seguintes jurados:\n${sorteio.conselho.map((j, i) => `${i + 1}. ${j}`).join('\n')}`);
+                const recusasDefesa = sorteio.reus.length === 1
+                    ? sorteio.recusadosDefesa.map(r => r.nome).join(', ')
+                    : sorteio.recusadosDefesa.map(r => `${r.nome} (defesa de ${sorteio.reus[r.reu]})`).join(', ');
+                p.push(`Foram recusados imotivadamente pela Defesa os seguintes jurados: ${recusasDefesa || 'nenhum'}.`);
+                p.push(`Foram recusados imotivadamente pelo Ministério Público os seguintes jurados: ${sorteio.recusadosAcusacao.join(', ') || 'nenhum'}.`);
+                if (sorteio.impedidos.length) p.push(`Foram excluídos do sorteio os seguintes jurados: ${sorteio.impedidos.map(j => `${j.nome} (${j.motivo.toLowerCase()})`).join(', ')}.`);
+                if (registro) p.push(`O sorteio foi eletrônico. Registro: arquivo ${registro.arquivo}, código SHA-256 ${registro.codigo}.`);
+
+                if (d['ato-compromisso']) p.push('O MM. Juiz Presidente fez aos jurados a exortação do art. 472 do CPP e cada um, chamado nominalmente, respondeu: "Assim o prometo".');
+                if (d['ato-copias']) p.push('Os jurados receberam cópias da pronúncia e do relatório do processo, na forma do art. 472, parágrafo único, do CPP.');
+                if (d['ato-explicacao-pronuncia']) p.push('O MM. Juiz explicou aos jurados que a decisão de pronúncia representa mero juízo de admissibilidade da acusação, não constitui prejulgamento do caso nem deve ser considerada argumento de autoridade, e que o Conselho de Sentença é soberano para apreciar, em sigilo, as teses apresentadas.');
+
+                if (d['ha-vitima'] === 'Sim') p.push(`Na instrução plenária, foi ouvida a vítima ${t('nome-vitima')}.`);
+                if (d['ha-testemunhas'] === 'Sim') {
+                    for (const [parte, sufixo] of [['acusação', 'acusacao'], ['defesa', 'defesa']]) {
+                        if (t(`testemunhas-${sufixo}`)) p.push(`Foram inquiridas, sob compromisso de dizer a verdade, as testemunhas arroladas pela ${parte}: ${t(`testemunhas-${sufixo}`)}.`);
+                        if (t(`informantes-${sufixo}`)) p.push(`Foram ouvidos, sem compromisso, os informantes arrolados pela ${parte}: ${t(`informantes-${sufixo}`)}.`);
+                    }
+                }
+                p.push(d['ha-diligencia'] === 'Sim'
+                    ? `Foi requerida diligência probatória ou leitura de peças? Sim. Qual? ${t('qual-diligencia')}. Foi deferida? ${d['diligencia-deferida']}. Por quais fundamentos? ${t('fundamento-diligencia')}.`
+                    : 'Foi requerida diligência probatória ou leitura de peças? Não.');
+
+                const ausente = d['interrogatorio'] === 'Acusado ausente';
+                if (!ausente && d['ato-entrevista']) p.push('Foi garantida a entrevista reservada do(s) acusado(s) com a defesa.');
+                if (!ausente && d['ato-silencio']) p.push('Antes do interrogatório, foi informado o direito de permanecer calado e de não responder às perguntas formuladas. O MM. Juiz explicou aos jurados que o silêncio não importa em confissão nem pode ser interpretado em prejuízo da defesa.');
+                p.push({
+                    'Respondeu às perguntas': 'Interrogado(s), o(s) acusado(s) respondeu(ram) às perguntas.',
+                    'Respondeu em parte': 'Interrogado(s), o(s) acusado(s) respondeu(ram) apenas a parte das perguntas.',
+                    'Ficou em silêncio': 'O(s) acusado(s) exerceu(ram) o direito de permanecer em silêncio.',
+                    'Acusado ausente': 'O interrogatório não foi realizado, pela ausência do(s) acusado(s).'
+                }[d['interrogatorio']] || `Quanto ao interrogatório: ${t('interrogatorio-descricao')}.`);
+
+                if (d['ato-advertencia-debates']) p.push('Antes dos debates, o MM. Juiz advertiu as partes das proibições dos arts. 478 e 479 do Código de Processo Penal.');
+                p.push(`O Ministério Público fez uso da palavra das ${hora(d['hora-mp-inicio'])} às ${hora(d['hora-mp-fim'])} e requereu: ${t('pedido-mp')}.`);
+                p.push(`A Defesa fez uso da palavra das ${hora(d['hora-defesa-inicio'])} às ${hora(d['hora-defesa-fim'])} e requereu: ${t('pedido-defesa')}.`);
+                if (d['houve-replica'] === 'Sim') {
+                    p.push(`Houve réplica do Ministério Público, das ${hora(d['hora-replica-inicio'])} às ${hora(d['hora-replica-fim'])}, que sustentou: ${t('teor-replica')}.`);
+                    p.push(d['houve-treplica'] === 'Sim'
+                        ? `Houve tréplica da Defesa, das ${hora(d['hora-treplica-inicio'])} às ${hora(d['hora-treplica-fim'])}, que sustentou: ${t('teor-treplica')}.`
+                        : 'Não houve tréplica.');
+                } else {
+                    p.push('Não houve réplica.');
+                }
+                p.push(d['ha-esclarecimento'] === 'Sim'
+                    ? `Encerrados os debates, os jurados pediram o seguinte esclarecimento: ${t('esclarecimento-jurados')}.`
+                    : 'Encerrados os debates e consultados pelo MM. Juiz, os jurados informaram que estavam habilitados a julgar e que não necessitavam de outros esclarecimentos.');
+
+                if (d['ato-quesitos']) p.push('Os quesitos foram lidos e explicados em plenário.');
+                p.push(d['ha-reclamacao-quesitos'] === 'Sim'
+                    ? `Sobre os quesitos, houve o seguinte requerimento ou reclamação: ${t('reclamacao-quesitos')}.`
+                    : 'Nenhuma das partes fez requerimento ou reclamação sobre os quesitos.');
+                p.push(d['local-votacao'] === 'Sala especial'
+                    ? 'A votação ocorreu em sala especial.'
+                    : 'O público foi retirado do plenário, onde ocorreu a votação.');
+                if (d['ato-advertencia-votacao']) p.push('Antes da votação, foi feita a advertência do art. 485, § 2º, do Código de Processo Penal.');
+                if (d['ato-cedulas']) p.push('Na votação, foram usadas cédulas de papel opaco e facilmente dobráveis, com as palavras "sim" e "não", e duas urnas, uma para os votos e outra para as cédulas não utilizadas.');
+
+                const r = d['resultado-julgamento'];
+                p.push(`Encerrada a votação, o MM. Juiz leu em plenário a ${r === 'Condenação' ? 'SENTENÇA CONDENATÓRIA' : r === 'Absolvição' ? 'SENTENÇA ABSOLUTÓRIA' : `SENTENÇA, com o seguinte resultado: ${r === 'Desclassificação' ? 'desclassificação, ' : ''}${t('resultado-descricao')}`}.`);
+                if (d['houve-recurso'] === 'Sim') {
+                    p.push(`${d['quem-recorreu']} ${d['quem-recorreu'] === 'Ambas as partes' ? 'manifestaram' : 'manifestou'}, em plenário, a intenção de recorrer da decisão, nos termos do ${t('fundamento-recurso')}, com a seguinte alegação: ${t('alegacao-recurso')}.`);
+                    if (d['decisao-recurso']) p.push(`Decisão: "${d['decisao-recurso']}"`);
+                }
+                if (t('outras-ocorrencias')) p.push(`Outras ocorrências: ${t('outras-ocorrencias')}.`);
+                if (d['proxima-sessao'] === 'Sim') p.push(`Os jurados foram lembrados da convocação para a sessão do dia ${data(d['data-proxima-sessao'])}, às ${hora(d['hora-proxima-sessao'])}.`);
+                p.push(`O MM. Juiz de Direito deu por encerrada a sessão. Do que, para constar, eu, ${d['nome-digitador']}, ${d['cargo-digitador']}, lavrei a presente ata.`);
+                return p.join('\n\n');
+            }
+
+            return { ATOS, pendencias, montar };
         })();
     </script>
 
@@ -936,9 +1263,10 @@
 
         // Inicializar quando a página carregar
         document.addEventListener('DOMContentLoaded', function() {
-            // Garante que o texto da sentença inicial esteja correto ao carregar a página
+            mostrarAtos();
             restaurarSessao();
-            atualizarTextoSentenca(); 
+            atualizarCondicionais();
+            document.addEventListener('change', atualizarCondicionais);
             renderizarSorteio();
             document.addEventListener('input', salvarSessao);
             document.addEventListener('change', salvarSessao);
@@ -1035,9 +1363,7 @@
 
         // Obter lista de réus
         function obterAcusados() {
-            const inputs = document.querySelectorAll('.nome-acusado');
-            const nomes = Array.from(inputs).map(input => input.value.trim()).filter(nome => nome !== '');
-            return nomes.length > 0 ? nomes.join(', ') : '________';
+            return Array.from(document.querySelectorAll('.nome-acusado')).map(input => input.value.trim()).filter(nome => nome !== '');
         }
 
         // Atualizar checkboxes (só um pode estar marcado por jurado)
@@ -1127,7 +1453,7 @@
                 anteriores = [...sorteio.eventos, { hora: new Date().toISOString(), tipo: 'Sorteio reiniciado', jurado: '', detalhe: motivo }];
             }
             try {
-                sorteio = Juri.criar(presentes, anteriores);
+                sorteio = Juri.criar(presentes, obterAcusados(), Number(document.getElementById('limite-mp').value), anteriores);
             } catch (e) {
                 alert('⚠️ ' + e.message);
                 return;
@@ -1156,7 +1482,6 @@
             if (!s) {
                 painel.innerHTML = '';
             } else {
-                const restam = lista => Juri.LIMITE_RECUSAS - lista.length;
                 const nome = s.sorteado ? `<div class="sorteado">${esc(s.sorteado)}</div>` : '';
                 const partes = {
                     sortear: `<p>${s.conselho.length} de ${Juri.VAGAS} jurados definidos. Restam ${s.urna.length} na urna.</p>
@@ -1170,15 +1495,15 @@
                             </select>
                             <button class="btn btn-warning" onclick="agir('excluir', document.getElementById('motivo-exclusao').value)">Excluir jurado</button>
                         </div>`,
-                    defesa: `<p>Manifestação da <strong>Defesa</strong> (restam ${restam(s.recusadosDefesa)} recusas)</p>
+                    defesa: `<p>Manifestação da <strong>${esc(Juri.nomeDefesa(s, s.vez))}</strong> (restam ${Juri.LIMITE_RECUSAS - Juri.recusasDoReu(s, s.vez)} recusas)</p>
                         <button class="btn btn-success" onclick="agir('manifestar', 'defesa', 'aceita')">Defesa aceita</button>
                         <button class="btn btn-danger" onclick="agir('manifestar', 'defesa', 'recusa')">Defesa recusa</button>`,
-                    acusacao: `<p>Manifestação do <strong>Ministério Público</strong> (restam ${restam(s.recusadosAcusacao)} recusas)</p>
+                    acusacao: `<p>Manifestação do <strong>Ministério Público</strong> (restam ${s.limiteMP - s.recusadosAcusacao.length} recusas)</p>
                         <button class="btn btn-success" onclick="agir('manifestar', 'acusacao', 'aceita')">MP aceita</button>
                         <button class="btn btn-danger" onclick="agir('manifestar', 'acusacao', 'recusa')">MP recusa</button>`,
                     formado: `<p><strong>✅ Conselho de Sentença formado com ${Juri.VAGAS} jurados.</strong></p>`,
                     insuficiente: `<p><strong>⚠️ Não há jurados suficientes para completar o Conselho.</strong><br>
-                        O julgamento deve ser adiado, com sorteio de suplentes (CPP, arts. 471 e 464).</p>`
+                        O julgamento deve ser adiado, com sorteio de suplentes (CPP, arts. 471 e 464).${s.reus.length > 1 ? '<br>Se a causa foram as recusas, o juiz pode separar os julgamentos (art. 469, § 1º).' : ''}</p>`
                 };
                 painel.innerHTML = nome + partes[s.fase] + (s.desfazer.length
                     ? '<div><button class="btn btn-warning btn-desfazer" onclick="agir(\'desfazer\')">↩️ Desfazer última decisão</button></div>' : '');
@@ -1190,7 +1515,7 @@
                     : `<div style="color: #6c757d; font-style: italic;">${vazio}</div>`;
             };
             mostrar('conselho-lista', s ? s.conselho.map((j, i) => `${i + 1}. ${j}`) : [], 'Nenhum jurado definido');
-            mostrar('recusados-defesa', s ? s.recusadosDefesa : [], 'Nenhum jurado recusado');
+            mostrar('recusados-defesa', s ? s.recusadosDefesa.map(j => s.reus.length === 1 ? j.nome : `${j.nome} (${Juri.nomeDefesa(s, j.reu)})`) : [], 'Nenhum jurado recusado');
             mostrar('recusados-acusacao', s ? s.recusadosAcusacao : [], 'Nenhum jurado recusado');
             mostrar('impedidos-lista', s ? s.impedidos.map(j => `${j.nome} (${j.motivo})`) : [], 'Nenhum jurado excluído');
         }
@@ -1206,17 +1531,31 @@
             setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
 
-        function baixarRegistro() {
-            if (!sorteio) return;
+        // O arquivo é sempre idêntico para o mesmo sorteio, para o código citado na ata conferir.
+        function montarRegistro() {
             const processo = document.getElementById('numero-processo').value.trim();
             const linhas = sorteio.eventos.map((e, i) =>
                 `${i + 1}. ${new Date(e.hora).toLocaleString('pt-BR')} | ${[e.tipo, e.jurado, e.detalhe].filter(Boolean).join(' | ')}`);
-            baixarTexto(`REGISTRO DO SORTEIO\nProcesso: ${processo || 'não informado'}\n\n${linhas.join('\n')}\n`,
-                `REGISTRO_SORTEIO_${processo || 'sem_numero'}.txt`);
+            return {
+                texto: `REGISTRO DO SORTEIO\nProcesso: ${processo || 'não informado'}\n\n${linhas.join('\n')}\n`,
+                arquivo: `REGISTRO_SORTEIO_${processo || 'sem_numero'}.txt`
+            };
+        }
+
+        async function sha256(texto) {
+            if (!crypto.subtle) return ''; // Página aberta por http: sem código.
+            const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto));
+            return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function baixarRegistro() {
+            if (!sorteio) return;
+            const { texto, arquivo } = montarRegistro();
+            baixarTexto(texto, arquivo);
         }
 
         // ---------- Salvamento neste navegador ----------
-        const CHAVE = 'sorteia_jurado_sessao_v1';
+        const CHAVE = 'sorteia_jurado_sessao_v2';
         let apagando = false;
 
         function avisar(texto) {
@@ -1325,273 +1664,58 @@
             campo.classList.toggle('ativo', valor === 'Sim');
         }
 
-        function atualizarTextoSentenca() {
-            const resultado = document.getElementById('resultado-julgamento').value;
-            const texto = document.getElementById('texto-sentenca');
-            
-            if (resultado === 'Absolvição') {
-                texto.innerHTML = 'Terminada a votação e assinado o termo, o MM. Juiz de Direito determinou a abertura das portas para que o público retornasse ao salão do júri e leu a <strong>SENTENÇA ABSOLUTÓRIA</strong>, em voz alta, tornando público o julgado.';
-            } else {
-                texto.innerHTML = 'Terminada a votação e assinado o termo, o MM. Juiz de Direito determinou a abertura das portas para que o público retornasse ao salão do júri e leu a <strong>SENTENÇA CONDENATÓRIA</strong>, em voz alta, tornando público o julgado.';
-            }
+        // ---------- Ata ----------
+        function mostrarAtos() {
+            document.getElementById('lista-atos').innerHTML = Ata.ATOS.map(a =>
+                `<div class="ato"><input type="checkbox" id="${a.id}"><label for="${a.id}">${a.nome}${a.lei ? ` (CPP, ${a.lei})` : ''}</label></div>`).join('');
         }
 
-        // Função para formatar hora
-        function formatarHora(hora) {
-            if (!hora) return '';
-            const [h, m] = hora.split(':');
-            const hInt = parseInt(h);
-            const mInt = parseInt(m);
-            if (mInt === 0) {
-                return `${hInt}h`;
-            } else {
-                return `${hInt}h${mInt.toString().padStart(2, '0')}min`;
-            }
+        // Mostra os blocos com data-se="campo" quando o campo tem um dos valores de data-vale.
+        function atualizarCondicionais() {
+            document.querySelectorAll('[data-se]').forEach(el => {
+                el.classList.toggle('ativo', el.dataset.vale.split('|').includes(document.getElementById(el.dataset.se).value));
+            });
         }
 
-        // Função para formatar data
-        function formatarData(data) {
-            if (!data) return '';
-            const [ano, mes, dia] = data.split('-');
-            return `${dia}/${mes}/${ano}`;
+        function ausentesSemJustificativa() {
+            const dispensados = document.getElementById('jurados-dispensados').value.toLocaleLowerCase('pt-BR').split(/[,;\n]/).map(n => n.trim());
+            return ausentes.filter(j => !justificadas.includes(j) && !dispensados.includes(j.toLocaleLowerCase('pt-BR')));
         }
 
-        // Função para gerar a ata
-        function gerarAta() {
-            // Validações básicas
-            const comarca = document.getElementById('comarca').value.trim();
-            const unidadeJudiciaria = document.getElementById('unidade-judiciaria').value.trim();
-            const digitador = document.getElementById('nome-digitador').value.trim();
-            const cargoDigitador = document.getElementById('cargo-digitador').value.trim();
-            
-            if (!comarca) {
-                alert('Por favor, informe a comarca.');
-                return;
+        async function gerarAta() {
+            const d = {};
+            document.querySelectorAll('input[id], select[id], textarea[id]').forEach(el => {
+                d[el.id] = el.type === 'checkbox' ? el.checked : el.value.trim();
+            });
+            for (const [id, texto] of [['comarca', 'a comarca'], ['unidade-judiciaria', 'a unidade judiciária'], ['nome-digitador', 'o nome do digitador'], ['cargo-digitador', 'o cargo do digitador']]) {
+                if (!d[id]) { alert(`Por favor, informe ${texto}.`); return; }
             }
-            
-            if (!unidadeJudiciaria) {
-                alert('Por favor, informe a unidade judiciária.');
-                return;
-            }
-            
-            if (!digitador) {
-                alert('Por favor, informe o nome do digitador.');
-                return;
-            }
-            
-            if (!cargoDigitador) {
-                alert('Por favor, informe o cargo do digitador.');
-                return;
-            }
-            
-            const numeroProcesso = document.getElementById('numero-processo').value.trim();
-            if (!numeroProcesso || !/^\d{7}-\d{2}\.\d{4}\.8\.06\.\d{4}$/.test(numeroProcesso)) {
+            if (!/^\d{7}-\d{2}\.\d{4}\.8\.06\.\d{4}$/.test(d['numero-processo'])) {
                 alert('❌ Número de processo inválido ou não preenchido!\nFormato: 0000000-00.0000.8.06.0000');
                 return;
             }
-
             if (!sorteio || sorteio.fase !== 'formado') {
                 alert('❌ O Conselho de Sentença ainda não está formado com 7 jurados. Conclua o sorteio antes de gerar a ata!');
                 return;
             }
-
-            // Fatos que a ata afirma: precisam ser informados, nunca presumidos.
-            const valor = id => document.getElementById(id).value.trim();
-            const pendencias = [];
-            if (!valor('ha-diligencia')) pendencias.push('se houve pedido de diligência ou leitura de peças');
-            if (valor('ha-diligencia') === 'Sim') {
-                if (!valor('qual-diligencia')) pendencias.push('qual diligência foi requerida');
-                if (!valor('diligencia-deferida')) pendencias.push('se a diligência foi deferida');
-                if (!valor('fundamento-diligencia')) pendencias.push('os fundamentos da decisão sobre a diligência');
-            }
-            if (!valor('ha-reclamacao-quesitos')) pendencias.push('se houve reclamação sobre os quesitos');
-            if (valor('ha-reclamacao-quesitos') === 'Sim' && !valor('reclamacao-quesitos')) pendencias.push('o teor da reclamação sobre os quesitos');
-            if (valor('houve-recurso') === 'Sim') {
-                if (!valor('fundamento-recurso')) pendencias.push('o fundamento do recurso');
-                if (!valor('alegacao-recurso')) pendencias.push('a alegação do recorrente');
-            }
-            if (pendencias.length > 0) {
-                alert('❌ Antes de gerar a ata, informe:\n\n- ' + pendencias.join('\n- '));
+            const reus = obterAcusados();
+            if (reus.join('\n') !== sorteio.reus.join('\n')) {
+                alert(`❌ A lista de acusados mudou depois do sorteio.\n\nNo sorteio: ${sorteio.reus.join(', ')}\nAgora: ${reus.join(', ') || 'nenhum'}\n\nVolte à lista original ou reinicie o sorteio.`);
                 return;
             }
-            const semPontoFinal = texto => texto.replace(/[.\s]+$/, '');
-
-            // Coletar dados do formulário
-            const dados = {
-                comarca: comarca,
-                unidadeJudiciaria: unidadeJudiciaria,
-                digitador: digitador,
-                cargoDigitador: cargoDigitador,
-                numeroSessao: document.getElementById('numero-sessao').value,
-                dataSessao: formatarData(document.getElementById('data-sessao').value),
-                horaSessao: formatarHora(document.getElementById('hora-sessao').value),
-                numeroProcesso: numeroProcesso,
-                nomeJuiz: document.getElementById('nome-juiz').value,
-                nomePromotor: document.getElementById('nome-promotor').value,
-                tipoDefensor: document.getElementById('tipo-defensor').value,
-                nomeDefensor: document.getElementById('nome-defensor').value,
-                oab: document.getElementById('oab').value,
-                nomeAcusados: obterAcusados(),
-                juradosDispensados: document.getElementById('jurados-dispensados').value,
-                fundamentoDispensa: document.getElementById('fundamento-dispensa').value,
-                suplentes: document.getElementById('suplentes').value,
-                nomesSuplentes: document.getElementById('nomes-suplentes').value,
-                testemunhasDispensadas: document.getElementById('testemunhas-dispensadas').value,
-                haVitima: document.getElementById('ha-vitima').value,
-                nomeVitima: document.getElementById('nome-vitima').value,
-                haTestemunhas: document.getElementById('ha-testemunhas').value,
-                testemunhasAcusacao: document.getElementById('testemunhas-acusacao').value,
-                informantesAcusacao: document.getElementById('informantes-acusacao').value,
-                testemunhasDefesa: document.getElementById('testemunhas-defesa').value,
-                informantesDefesa: document.getElementById('informantes-defesa').value,
-                haDiligencia: valor('ha-diligencia'),
-                qualDiligencia: semPontoFinal(valor('qual-diligencia')),
-                diligenciaDeferida: valor('diligencia-deferida'),
-                fundamentoDiligencia: semPontoFinal(valor('fundamento-diligencia')),
-                haReclamacaoQuesitos: valor('ha-reclamacao-quesitos'),
-                reclamacaoQuesitos: semPontoFinal(valor('reclamacao-quesitos')),
-                alegacaoRecurso: semPontoFinal(valor('alegacao-recurso')),
-                decisaoRecurso: valor('decisao-recurso'),
-                horaMpInicio: formatarHora(document.getElementById('hora-mp-inicio').value),
-                horaMpFim: formatarHora(document.getElementById('hora-mp-fim').value),
-                pedidoMp: document.getElementById('pedido-mp').value,
-                horaDefesaInicio: formatarHora(document.getElementById('hora-defesa-inicio').value),
-                horaDefesaFim: formatarHora(document.getElementById('hora-defesa-fim').value),
-                pedidoDefesa: document.getElementById('pedido-defesa').value,
-                houveReplica: document.getElementById('houve-replica').value,
-                horaReplicaInicio: formatarHora(document.getElementById('hora-replica-inicio').value),
-                horaReplicaFim: formatarHora(document.getElementById('hora-replica-fim').value),
-                horaTriplicaInicio: formatarHora(document.getElementById('hora-treplica-inicio').value),
-                horaTriplicaFim: formatarHora(document.getElementById('hora-treplica-fim').value),
-                resultadoJulgamento: document.getElementById('resultado-julgamento').value,
-                houveRecurso: document.getElementById('houve-recurso').value,
-                quemRecorreu: document.getElementById('quem-recorreu').value,
-                fundamentoRecurso: document.getElementById('fundamento-recurso').value,
-                proximaSessao: document.getElementById('proxima-sessao').value,
-                dataProximaSessao: formatarData(document.getElementById('data-proxima-sessao').value),
-                horaProximaSessao: formatarHora(document.getElementById('hora-proxima-sessao').value)
-            };
-
-           // Gerar texto da ata
-            let ata = [];
-            
-            ata.push(`ATA DA ${dados.numeroSessao}ª SESSÃO DE JULGAMENTO DO TRIBUNAL DO JÚRI`);
-            ata.push(`Aos ${dados.dataSessao}, às ${dados.horaSessao}, nesta cidade e Comarca de ${dados.comarca} (${dados.unidadeJudiciaria}), Estado do Ceará, no edifício do Tribunal do Júri, em plenário, presentes o MM. Juiz de Direito, Dr. ${dados.nomeJuiz}, o Promotor de Justiça, Dr. ${dados.nomePromotor}, o ${dados.tipoDefensor} ${dados.nomeDefensor}${dados.tipoDefensor === 'Advogado(a)' && dados.oab ? ' - OAB/' + dados.oab : ''}, os Senhores Jurados abaixo identificados, o(s) Acusado(s), Sr(s). ${dados.nomeAcusados} e os demais circunstantes.`);
-            
-            ata.push(`Às ${dados.horaSessao} deu-se início aos trabalhos preparatórios para o julgamento dos autos de Ação Penal nº ${dados.numeroProcesso}, momento em que o MM. Juiz de Direito, Presidente da presente sessão de julgamento, após atestar a presença das partes e demais profissionais acima identificados, deliberou acerca dos pedidos de isenção e dispensa dos jurados.`);
-            
-            ata.push("No mesmo momento, o MM. Juiz Presidente determinou que as testemunhas/ofendido(s) presentes fossem recolhidas a um lugar onde umas não pudessem ouvir os depoimentos das outras, garantindo-se a incomunicabilidade, e passou a verificar se a urna continha as cédulas com os nomes dos jurados sorteados.");
-            
-            ata.push("Precedentemente ao sorteio dos jurados e, em atenção ao art. 5º da Recomendação n. 55, de 08/10/2019, do CNJ, o magistrado determinou a exibição do vídeo institucional elaborado por aquele órgão, objetivando ambientar os jurados convocados para a sessão de julgamento.");
-            
-            ata.push(`Às ${dados.horaSessao} foi dado início ao julgamento do(s) réu(s) ${dados.nomeAcusados}, utilizando-se do sistema Microsoft Teams, na qual se procedeu à gravação audiovisual dos depoimentos e do interrogatório. O MM. Juiz de Direito ordenou que o Sr. Diretor de Secretaria chamasse nominalmente os jurados convocados, sendo que compareceram os seguintes jurados:`);
-            
-            ata.push(presentes.join(', '));
-
-            // Parágrafos condicionais
-            if (dados.juradosDispensados.trim()) {
-                ata.push(`\nDiante do requerimento tempestivo foram dispensados os jurados: ${dados.juradosDispensados}.`);
+            const semJustificativa = ausentesSemJustificativa();
+            const falta = Ata.pendencias(d, semJustificativa);
+            if (falta.length) {
+                alert('❌ Antes de gerar a ata, informe:\n\n- ' + falta.join('\n- '));
+                return;
             }
-            if (dados.fundamentoDispensa.trim()) {
-                ata.push(`Os pedidos de dispensa/isenção contaram com o deferimento do Juiz Presidente amparado nos seguintes fundamentos: ${dados.fundamentoDispensa}.`);
-            }
-            if (dados.suplentes === "Sim" && dados.nomesSuplentes.trim()) {
-                ata.push(`Foram sorteados suplentes: ${dados.nomesSuplentes}.`);
-            }
-            if (dados.testemunhasDispensadas.trim()) {
-                ata.push(`De comum acordo, as partes dispensaram a oitiva das testemunhas ${dados.testemunhasDispensadas}, o que foi homologado pelo juízo.`);
-            }
+            const naoMarcados = Ata.ATOS.filter(a => a.lei && !d[a.id]);
+            if (naoMarcados.length && !confirm('⚠️ Estes atos previstos no CPP não foram marcados e não constarão da ata:\n\n- ' + naoMarcados.map(a => a.nome).join('\n- ') + '\n\nGerar a ata assim mesmo?')) return;
 
-            ata.push("Após, o MM. Juiz declarou que iria formar o Conselho de Sentença e advertiu os jurados quanto às hipóteses de impedimento, suspeição e incompatibilidade, bem como, que uma vez sorteados, não poderiam se comunicar entre si e com outrem, nem manifestar sua opinião sobre o processo, sob pena de exclusão do Conselho de Sentença e multa de 01 (um) a 10 (dez) salários-mínimos.");
-            
-            ata.push("À medida que os nomes foram sorteados, o MM. Juiz de Direito realizou a leitura em voz alta e, aceitos, compuseram o Conselho de Sentença os seguintes jurados:");
-            
-            sorteio.conselho.forEach((jurado, i) => {
-                ata.push(`${i+1}. ${jurado}`);
-            });
-            
-            ata.push(`Foram recusados imotivadamente pelo Ministério Público os seguintes jurados: ${sorteio.recusadosAcusacao.length > 0 ? sorteio.recusadosAcusacao.join(', ') : 'Nenhum'}.`);
-            ata.push(`Foram recusados imotivadamente pela Defesa os seguintes jurados: ${sorteio.recusadosDefesa.length > 0 ? sorteio.recusadosDefesa.join(', ') : 'Nenhum'}.`);
-            
-            if (sorteio.impedidos.length > 0) {
-                ata.push(`Foram excluídos do sorteio os seguintes jurados: ${sorteio.impedidos.map(j => `${j.nome} (${j.motivo.toLowerCase()})`).join(', ')}.`);
-            }
-            
-            ata.push('Seguindo, o MM. Juiz Presidente compromissou o Conselho de Sentença lendo a exortação constante do art. 472 do CPP, pela qual cada jurado chamado nominalmente respondeu: "assim o prometo". Os Srs. Jurados receberam os documentos a que alude o art. 472, parágrafo único, do CPP, momento em que o MM. Juiz de Direito explicou a sua natureza jurídica, expressando-se nos seguintes termos:');
-            
-            ata.push('"Prezados membros do Conselho de Sentença, a partir desse momento os senhores terão acesso ao relatório do processo e também à decisão de pronúncia. Esclareço que a decisão de pronúncia representa um mero juízo de admissibilidade da versão acusatória, sem a qual o réu não poderia ser julgado perante o Tribunal do Júri. Em hipótese alguma, constitui um prejulgamento do caso e não deverá ser considerada pelos Srs. como um argumento de autoridade apto a qualquer juízo de valor a respeito do mérito. Por mandamento constitucional, após a devida instrução e sustentações orais em plenário, o Conselho de Sentença é soberano para, sigilosamente, apreciar as teses que envolvem o presente caso, livre de qualquer influência de terceiros ou mesmo da justiça togada."');
-
-            // Instrução plenária
-            if (dados.haVitima === "Sim" && dados.nomeVitima.trim()) {
-                ata.push(`Seguindo, teve início a instrução plenária com a oitiva da vítima ${dados.nomeVitima}.`);
-            }
-
-            // Testemunhas
-            if (dados.haTestemunhas === "Sim") {
-                if (dados.testemunhasAcusacao.trim()) {
-                    ata.push(`Em continuação, foram inquiridas as seguintes testemunhas/informantes arroladas pela acusação: ${dados.testemunhasAcusacao}. As quais prestaram o compromisso de dizer a verdade, com exceção de ${dados.informantesAcusacao || '________'}, que foi ouvido como informante.`);
-                }
-                if (dados.testemunhasDefesa.trim()) {
-                    ata.push(`Posteriormente, foram tomados os depoimentos das testemunhas/informantes indicadas pela Defesa: ${dados.testemunhasDefesa}. As quais prestaram o compromisso de dizer a verdade, com exceção de ${dados.informantesDefesa || '________'}, que foi ouvido como informante. Todos os depoimentos foram gravados em arquivo de áudio/vídeo e foram juntados aos autos.`);
-                }
-            } else {
-                ata.push("Após, passou-se ao interrogatório do réu.");
-            }
-
-            // Diligência
-            if (dados.haDiligencia === "Sim") {
-                ata.push(`Foi requerida diligência probatória ou leitura de peças? Sim. Qual? ${dados.qualDiligencia}. Foi deferida? ${dados.diligenciaDeferida}. Por quais fundamentos? ${dados.fundamentoDiligencia}.`);
-            } else {
-                ata.push("Foi requerida diligência probatória ou leitura de peças? Não.");
-            }
-
-            ata.push("Ato contínuo, foi garantido ao acusado o direito de entrevistar-se de maneira reservada com o seu defensor. Após, o acusado foi informado de todos os seus direitos constitucionais, em especial: o direito de permanecer calado e de não responder as perguntas que lhe forem formuladas.");
-            
-            ata.push("Dirigindo-se aos Srs. Jurados, o MM. Juiz de Direito explicou que o eventual silêncio do acusado não importará em confissão e não poderá ser interpretado em prejuízo da sua defesa. Na sequência, o acusado exerceu a sua autodefesa em plenário, tudo conforme arquivo de áudio/vídeo que foi juntado aos autos.");
-            
-            ata.push(`Seguindo, o MM. Juiz de Direito advertiu às partes das proibições constantes no artigo 478, incisos I e II e artigo 479 do Código de Processo Penal e passou a palavra ao DD. representante do Ministério Público, Dr. ${dados.nomePromotor}, o qual, utilizando-se do horário das ${dados.horaMpInicio} às ${dados.horaMpFim}, requereu: ${dados.pedidoMp || '____'}.`);
-            
-            ata.push(`Em seguida, foi concedida a palavra ao ${dados.tipoDefensor} ${dados.nomeDefensor}${dados.tipoDefensor === 'Advogado(a)' && dados.oab ? ' - OAB/' + dados.oab : ''}, que requereu: ${dados.pedidoDefesa || '____'}. Utilizando-se do horário das ${dados.horaDefesaInicio} às ${dados.horaDefesaFim}.`);
-            
-            ata.push(`Terminado o discurso da Defesa, o Meritíssimo Juiz indagou à Representante do Ministério Público se desejava ir à réplica, tendo ela respondido que ${dados.houveReplica}.`);
-
-            if (dados.houveReplica === "Sim") {
-                ata.push(`Usando o direito da réplica das ${dados.horaReplicaInicio} às ${dados.horaReplicaFim}, o DD. representante do Ministério Público reiterou o pedido de condenação.`);
-                ata.push(`Treplicando, a Defesa falou das ${dados.horaTriplicaInicio} às ${dados.horaTriplicaFim} e reforçou o pedido de absolvição.`);
-            }
-
-            ata.push("Encerrados os debates, após questionados pelo MM. Juiz de Direito, os jurados informaram que estavam habilitados a julgar o caso penal e que não necessitavam de qualquer outro esclarecimento.");
-            ata.push(dados.haReclamacaoQuesitos === "Sim"
-                ? `Na sequência, uma vez lidos e explicados os quesitos em plenário, houve o seguinte requerimento ou reclamação: ${dados.reclamacaoQuesitos}.`
-                : "Na sequência, uma vez lidos e explicados os quesitos em plenário, nenhuma das partes fez qualquer requerimento ou reclamação.");
-            ata.push("Em seguida, o MM. Juiz de Direito declarou que iria proceder à votação e solicitou que o salão fosse esvaziado para este fim, permanecendo apenas as partes, o Oficial de Justiça e a mim, Diretor de Secretaria.");
-            ata.push("No salão esvaziado, sob sua presidência, após a advertência constante no disposto no artigo 485, § 2º, do Código de Processo Penal, explicou o procedimento a ser seguido e deu início à votação, fazendo o uso de pequenas cédulas, feitas de papel opaco, facilmente dobráveis e que continham as palavras \"sim\" e \"não\".");
-            ata.push("Durante a votação, foram utilizadas duas urnas, sendo uma para os votos e a outra para as cédulas não utilizadas. Após cada resposta, verificados os votos e as cédulas não utilizadas, o MM. Juiz de Direito determinou o registro no termo de votação de cada quesito, bem como o resultado do julgamento.");
-            
-            // Sentença
-            const textoSentenca = dados.resultadoJulgamento === 'Absolvição' 
-                ? "Terminada a votação e assinado o termo, o MM. Juiz de Direito determinou a abertura das portas para que o público retornasse ao salão do júri e leu a SENTENÇA ABSOLUTÓRIA, em voz alta, tornando público o julgado."
-                : "Terminada a votação e assinado o termo, o MM. Juiz de Direito determinou a abertura das portas para que o público retornasse ao salão do júri e leu a SENTENÇA CONDENATÓRIA, em voz alta, tornando público o julgado.";
-            
-            ata.push(textoSentenca);
-
-            // Recurso
-            if (dados.houveRecurso === "Sim") {
-                ata.push(`${dados.quemRecorreu} ${dados.quemRecorreu === 'Ambas as partes' ? 'manifestaram' : 'manifestou'}, em plenário, a intenção de recorrer da decisão, nos termos do ${dados.fundamentoRecurso}, com a seguinte alegação: ${dados.alegacaoRecurso}.`);
-                if (dados.decisaoRecurso) {
-                    ata.push(`Decisão: "${dados.decisaoRecurso}"`);
-                }
-            }
-
-            // Próxima data
-            if (dados.proximaSessao === "Sim") {
-                ata.push(`Agradecendo às partes e aos Srs. Jurados e, lembrando-os da convocação para o dia ${dados.dataProximaSessao}, às ${dados.horaProximaSessao}, o MM. Juiz de Direito deu por encerrada a sessão. Do que para constar, eu, ${dados.digitador}, ${dados.cargoDigitador}, lavrei a presente ata.`);
-            } else {
-                ata.push(`Agradecendo às partes e aos Srs. Jurados, o MM. Juiz de Direito deu por encerrada a sessão. Do que para constar, eu, ${dados.digitador}, ${dados.cargoDigitador}, lavrei a presente ata.`);
-            }
-
-            // Criar e baixar arquivo
-            baixarTexto(ata.join('\n\n'), `ATA_JURI_${numeroProcesso}.txt`);
+            const { texto, arquivo } = montarRegistro();
+            const codigo = await sha256(texto);
+            baixarTexto(Ata.montar(d, { presentes, semJustificativa, justificadas, sorteio, reus, registro: codigo && { arquivo, codigo } }),
+                `ATA_JURI_${d['numero-processo']}.txt`);
         }
     </script>
 </body>

@@ -10,6 +10,7 @@ const Juri = new Function('crypto', `${codigo}; return Juri;`)(require('node:cry
 
 const nomes = n => Array.from({ length: n }, (_, i) => `Jurado ${i + 1}`);
 const primeiro = () => 0;
+const criar = (n, reus = ['Réu A'], limiteMP = 3) => Juri.criar(nomes(n), reus, limiteMP);
 function aceitarProximo(s) {
     Juri.sortear(s, primeiro);
     Juri.semImpedimento(s);
@@ -24,12 +25,12 @@ function recusar(s, parte) {
 }
 
 test('14 presentes não instalam a sessão; 15 instalam', () => {
-    assert.throws(() => Juri.criar(nomes(14)), /art\. 463/);
-    assert.equal(Juri.criar(nomes(15)).fase, 'sortear');
+    assert.throws(() => criar(14), /art\. 463/);
+    assert.equal(criar(15).fase, 'sortear');
 });
 
 test('a defesa se manifesta antes do MP', () => {
-    const s = Juri.criar(nomes(15));
+    const s = criar(15);
     Juri.sortear(s);
     Juri.semImpedimento(s);
     assert.equal(s.fase, 'defesa');
@@ -39,7 +40,7 @@ test('a defesa se manifesta antes do MP', () => {
 });
 
 test('decisão inválida ou exclusão sem motivo não coloca o jurado no Conselho', () => {
-    const s = Juri.criar(nomes(15));
+    const s = criar(15);
     Juri.sortear(s);
     assert.throws(() => Juri.excluir(s, ''));
     Juri.semImpedimento(s);
@@ -49,14 +50,14 @@ test('decisão inválida ou exclusão sem motivo não coloca o jurado no Conselh
 });
 
 test('jurado recusado sai da urna e não entra no Conselho', () => {
-    const s = Juri.criar(nomes(15));
+    const s = criar(15);
     recusar(s, 'defesa');
-    assert.deepEqual(s.recusadosDefesa, ['Jurado 1']);
+    assert.deepEqual(s.recusadosDefesa, [{ nome: 'Jurado 1', reu: 0 }]);
     assert.ok(!s.urna.includes('Jurado 1') && !s.conselho.includes('Jurado 1'));
 });
 
 test('cada parte tem no máximo 3 recusas; esgotadas, a etapa é pulada', () => {
-    const s = Juri.criar(nomes(25));
+    const s = criar(25);
     for (let i = 0; i < 3; i++) recusar(s, 'defesa');
     Juri.sortear(s, primeiro);
     Juri.semImpedimento(s);
@@ -70,7 +71,7 @@ test('cada parte tem no máximo 3 recusas; esgotadas, a etapa é pulada', () => 
 });
 
 test('o Conselho fecha com 7 e não aceita novo sorteio', () => {
-    const s = Juri.criar(nomes(15));
+    const s = criar(15);
     for (let i = 0; i < 7; i++) aceitarProximo(s);
     assert.equal(s.fase, 'formado');
     assert.equal(new Set(s.conselho).size, 7);
@@ -78,14 +79,14 @@ test('o Conselho fecha com 7 e não aceita novo sorteio', () => {
 });
 
 test('exclusões demais levam a número insuficiente, não a Conselho incompleto', () => {
-    const s = Juri.criar(nomes(15));
+    const s = criar(15);
     for (let i = 0; i < 9; i++) { Juri.sortear(s); Juri.excluir(s, 'Impedimento'); }
     assert.equal(s.fase, 'insuficiente');
     assert.throws(() => Juri.sortear(s));
 });
 
 test('desfazer volta a decisão, mantém o sorteado e fica no registro', () => {
-    const s = Juri.criar(nomes(15));
+    const s = criar(15);
     recusar(s, 'defesa');
     Juri.desfazer(s);
     assert.equal(s.sorteado, 'Jurado 1');
@@ -97,14 +98,14 @@ test('desfazer volta a decisão, mantém o sorteado e fica no registro', () => {
 });
 
 test('novo sorteio torna definitivas as decisões anteriores', () => {
-    const s = Juri.criar(nomes(15));
+    const s = criar(15);
     aceitarProximo(s);
     Juri.sortear(s);
     assert.throws(() => Juri.desfazer(s));
 });
 
 test('o estado sobrevive a salvar e recarregar no meio do sorteio', () => {
-    let s = Juri.criar(nomes(15));
+    let s = criar(15);
     recusar(s, 'defesa');
     s = JSON.parse(JSON.stringify(s));
     Juri.desfazer(s);
@@ -118,4 +119,43 @@ test('o índice aleatório é equilibrado e fica no intervalo', () => {
     for (let i = 0; i < 60000; i++) c[Juri.indiceAleatorio(15)]++;
     assert.equal(c.length, 15);
     c.forEach(n => assert.ok(n > 3600 && n < 4400, String(n)));
+});
+
+test('sem acusado informado, o sorteio não começa', () => {
+    assert.throws(() => criar(15, []), /acusados/);
+});
+
+test('com dois réus, cada defesa tem 3 recusas próprias, antes do MP', () => {
+    const s = criar(25, ['Réu A', 'Réu B']);
+    for (let i = 0; i < 3; i++) recusar(s, 'defesa'); // Réu A esgota as suas
+    for (let i = 0; i < 3; i++) {
+        Juri.sortear(s, primeiro);
+        Juri.semImpedimento(s);
+        assert.equal(s.fase, 'defesa');
+        assert.equal(s.vez, 1);
+        Juri.manifestar(s, 'defesa', 'recusa');
+    }
+    Juri.sortear(s, primeiro);
+    Juri.semImpedimento(s);
+    assert.equal(s.fase, 'acusacao');
+    assert.equal(Juri.recusasDoReu(s, 0), 3);
+    assert.equal(Juri.recusasDoReu(s, 1), 3);
+});
+
+test('se a defesa do primeiro réu aceita, a do segundo ainda se manifesta', () => {
+    const s = criar(15, ['Réu A', 'Réu B']);
+    Juri.sortear(s);
+    Juri.semImpedimento(s);
+    Juri.manifestar(s, 'defesa', 'aceita');
+    assert.equal(s.fase, 'defesa');
+    assert.equal(s.vez, 1);
+    Juri.manifestar(s, 'defesa', 'aceita');
+    assert.equal(s.fase, 'acusacao');
+});
+
+test('o limite do MP só passa de 3 com vários réus', () => {
+    assert.throws(() => criar(15, ['Réu A'], 6));
+    assert.throws(() => criar(15, ['Réu A', 'Réu B'], 7));
+    assert.throws(() => criar(15, ['Réu A'], NaN));
+    assert.equal(criar(15, ['Réu A', 'Réu B'], 6).limiteMP, 6);
 });
