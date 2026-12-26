@@ -353,6 +353,7 @@
         }
 
         .exclusao select {
+            max-width: 100%;
             padding: 12px;
             font-size: 1em;
         }
@@ -463,6 +464,14 @@
         <div id="sorteio" class="tab-content">
             <div class="section">
                 <h3>Sorteio do Conselho de Sentença</h3>
+                <div class="form-group">
+                    <label for="modo-sorteio">Forma do sorteio:</label>
+                    <select id="modo-sorteio">
+                        <option value="">Selecione</option>
+                        <option value="fisica">Urna física: o juiz retira a cédula e o nome é registrado aqui</option>
+                        <option value="eletronico">Eletrônico: o sistema sorteia (use só com autorização do juiz)</option>
+                    </select>
+                </div>
                 <div class="form-group">
                     <label for="limite-mp">Limite de recusas do Ministério Público (acima de 3, só se o juiz fixar, havendo vários réus):</label>
                     <input type="number" id="limite-mp" min="3" value="3">
@@ -924,6 +933,8 @@
             const LIMITE_RECUSAS = 3; // CPP, art. 468
             const MOTIVOS = ['Impedimento', 'Suspeição', 'Incompatibilidade', 'Foro íntimo'];
 
+            const MODOS = { fisica: 'urna física', eletronico: 'eletrônico' };
+
             // Índice uniforme de 0 a n-1, com o gerador criptográfico do navegador.
             // Descarta a sobra de 2^32 para não favorecer nenhum nome.
             function indiceAleatorio(n) {
@@ -941,7 +952,9 @@
 
             // reus: um nome por acusado. Cada um tem suas próprias recusas, mesmo com defensor comum.
             // limiteMP: 3 por padrão. O juiz pode fixar outro número quando há vários réus.
-            function criar(presentes, reus, limiteMP, eventosAnteriores) {
+            // modo: 'fisica' (nome retirado da urna e registrado aqui) ou 'eletronico' (sorteado aqui).
+            function criar(presentes, reus, limiteMP, modo, eventosAnteriores) {
+                if (!MODOS[modo]) throw new Error('Escolha a forma do sorteio: urna física ou eletrônico.');
                 if (!reus.length) throw new Error('Informe os acusados antes do sorteio. Cada um tem direito a 3 recusas.');
                 const maximo = LIMITE_RECUSAS * reus.length;
                 if (!Number.isInteger(limiteMP) || limiteMP < LIMITE_RECUSAS || limiteMP > maximo) {
@@ -951,13 +964,13 @@
                     throw new Error(`Há ${presentes.length} jurados presentes. A sessão só pode ser instalada com pelo menos ${QUORUM} (CPP, art. 463).`);
                 }
                 const s = {
-                    reus: [...reus], limiteMP, vez: 0,
+                    modo, reus: [...reus], limiteMP, vez: 0,
                     presentes: [...presentes], urna: [...presentes], conselho: [],
                     recusadosDefesa: [], recusadosAcusacao: [], impedidos: [],
                     sorteado: null, fase: 'sortear', desfazer: [],
                     eventos: copiar(eventosAnteriores || [])
                 };
-                anotar(s, 'Início do sorteio', '', `${presentes.length} jurados na urna: ${presentes.join('; ')}. Acusados: ${reus.join('; ')}. Recusas: ${LIMITE_RECUSAS} por acusado e ${limiteMP} do Ministério Público`);
+                anotar(s, 'Início do sorteio', '', `Forma: ${MODOS[modo]}. ${presentes.length} jurados na urna: ${presentes.join('; ')}. Acusados: ${reus.join('; ')}. Recusas: ${LIMITE_RECUSAS} por acusado e ${limiteMP} do Ministério Público`);
                 return s;
             }
 
@@ -967,11 +980,25 @@
 
             function sortear(s, sortearIndice) {
                 exigirFase(s, 'sortear');
+                if (s.modo !== 'eletronico') throw new Error('Este sorteio usa a urna física. Registre o nome retirado.');
                 const i = (sortearIndice || indiceAleatorio)(s.urna.length);
                 s.sorteado = s.urna.splice(i, 1)[0];
                 s.fase = 'impedimento';
                 s.desfazer = []; // Decisões anteriores ao novo sorteio ficam definitivas.
                 anotar(s, 'Jurado sorteado', s.sorteado);
+            }
+
+            // Registra o nome que o juiz retirou da urna física.
+            function registrarRetirado(s, nome) {
+                exigirFase(s, 'sortear');
+                if (s.modo !== 'fisica') throw new Error('Este sorteio é eletrônico. O nome não pode ser escolhido.');
+                const i = s.urna.indexOf(nome);
+                if (i < 0) throw new Error('Selecione o nome retirado da urna.');
+                s.desfazer = []; // Decisões sobre os jurados anteriores ficam definitivas.
+                guardar(s);      // Permite corrigir um nome selecionado por engano.
+                s.sorteado = s.urna.splice(i, 1)[0];
+                s.fase = 'impedimento';
+                anotar(s, 'Nome retirado da urna física', s.sorteado);
             }
 
             function guardar(s) {
@@ -1044,15 +1071,18 @@
                 }
             }
 
-            // Desfaz só decisões sobre o último jurado sorteado. O sorteio em si nunca é desfeito.
+            // Desfaz só o que se refere ao último jurado. O sorteio eletrônico em si nunca é desfeito.
+            // Na urna física, também corrige o nome selecionado por engano.
             function desfazer(s) {
                 const anterior = s.desfazer.pop();
                 if (!anterior) throw new Error('Não há decisão a desfazer.');
+                const nome = s.sorteado;
                 Object.assign(s, anterior);
-                anotar(s, 'Última decisão desfeita', s.sorteado);
+                if (s.fase === 'sortear') anotar(s, 'Nome registrado por engano, retirada corrigida', nome);
+                else anotar(s, 'Última decisão desfeita', s.sorteado);
             }
 
-            return { QUORUM, VAGAS, LIMITE_RECUSAS, MOTIVOS, recusasDoReu, nomeDefesa, indiceAleatorio, criar, sortear, semImpedimento, excluir, manifestar, desfazer };
+            return { QUORUM, VAGAS, LIMITE_RECUSAS, MOTIVOS, recusasDoReu, nomeDefesa, indiceAleatorio, criar, sortear, registrarRetirado, semImpedimento, excluir, manifestar, desfazer };
         })();
     </script>
 
@@ -1185,7 +1215,10 @@
                 p.push(`Foram recusados imotivadamente pela Defesa os seguintes jurados: ${recusasDefesa || 'nenhum'}.`);
                 p.push(`Foram recusados imotivadamente pelo Ministério Público os seguintes jurados: ${sorteio.recusadosAcusacao.join(', ') || 'nenhum'}.`);
                 if (sorteio.impedidos.length) p.push(`Foram excluídos do sorteio os seguintes jurados: ${sorteio.impedidos.map(j => `${j.nome} (${j.motivo.toLowerCase()})`).join(', ')}.`);
-                if (registro) p.push(`O sorteio foi eletrônico. Registro: arquivo ${registro.arquivo}, código SHA-256 ${registro.codigo}.`);
+                p.push(sorteio.modo === 'fisica'
+                    ? 'O sorteio foi feito com a retirada das cédulas da urna, e os nomes foram registrados em sistema informatizado.'
+                    : 'O sorteio foi feito por sistema eletrônico.');
+                if (registro) p.push(`Registro do sorteio: arquivo ${registro.arquivo}, código SHA-256 ${registro.codigo}.`);
 
                 if (d['ato-compromisso']) p.push('O MM. Juiz Presidente fez aos jurados a exortação do art. 472 do CPP e cada um, chamado nominalmente, respondeu: "Assim o prometo".');
                 if (d['ato-copias']) p.push('Os jurados receberam cópias da pronúncia e do relatório do processo, na forma do art. 472, parágrafo único, do CPP.');
@@ -1453,7 +1486,7 @@
                 anteriores = [...sorteio.eventos, { hora: new Date().toISOString(), tipo: 'Sorteio reiniciado', jurado: '', detalhe: motivo }];
             }
             try {
-                sorteio = Juri.criar(presentes, obterAcusados(), Number(document.getElementById('limite-mp').value), anteriores);
+                sorteio = Juri.criar(presentes, obterAcusados(), Number(document.getElementById('limite-mp').value), document.getElementById('modo-sorteio').value, anteriores);
             } catch (e) {
                 alert('⚠️ ' + e.message);
                 return;
@@ -1485,7 +1518,15 @@
                 const nome = s.sorteado ? `<div class="sorteado">${esc(s.sorteado)}</div>` : '';
                 const partes = {
                     sortear: `<p>${s.conselho.length} de ${Juri.VAGAS} jurados definidos. Restam ${s.urna.length} na urna.</p>
-                        <button class="btn btn-success" onclick="agir('sortear')">🎲 Sortear próximo jurado</button>`,
+                        ${s.modo === 'eletronico'
+                            ? `<button class="btn btn-success" onclick="agir('sortear')">🎲 Sortear próximo jurado</button>`
+                            : `<div class="exclusao">
+                                <select id="nome-retirado" aria-label="Nome retirado da urna">
+                                    <option value="">Nome retirado da urna</option>
+                                    ${[...s.urna].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })).map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}
+                                </select>
+                                <button class="btn btn-success" onclick="agir('registrarRetirado', document.getElementById('nome-retirado').value)">Registrar nome</button>
+                            </div>`}`,
                     impedimento: `<p>Há impedimento, suspeição ou incompatibilidade?</p>
                         <button class="btn btn-success" onclick="agir('semImpedimento')">Não há</button>
                         <div class="exclusao">
@@ -1506,7 +1547,7 @@
                         O julgamento deve ser adiado, com sorteio de suplentes (CPP, arts. 471 e 464).${s.reus.length > 1 ? '<br>Se a causa foram as recusas, o juiz pode separar os julgamentos (art. 469, § 1º).' : ''}</p>`
                 };
                 painel.innerHTML = nome + partes[s.fase] + (s.desfazer.length
-                    ? '<div><button class="btn btn-warning btn-desfazer" onclick="agir(\'desfazer\')">↩️ Desfazer última decisão</button></div>' : '');
+                    ? `<div><button class="btn btn-warning btn-desfazer" onclick="agir('desfazer')">↩️ ${s.modo === 'fisica' && s.desfazer.length === 1 ? 'Corrigir nome retirado' : 'Desfazer última decisão'}</button></div>` : '');
             }
 
             const mostrar = (id, itens, vazio) => {
@@ -1555,7 +1596,7 @@
         }
 
         // ---------- Salvamento neste navegador ----------
-        const CHAVE = 'sorteia_jurado_sessao_v2';
+        const CHAVE = 'sorteia_jurado_sessao_v3';
         let apagando = false;
 
         function avisar(texto) {
@@ -1568,7 +1609,7 @@
             if (apagando) return;
             const campos = {};
             document.querySelectorAll('input[id], select[id], textarea[id]').forEach(el => {
-                if (el.id === 'motivo-exclusao') return;
+                if (['motivo-exclusao', 'nome-retirado'].includes(el.id)) return;
                 campos[el.id] = el.type === 'checkbox' ? el.checked : el.value;
             });
             const acusados = Array.from(document.querySelectorAll('.nome-acusado')).map(i => i.value);

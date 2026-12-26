@@ -67,3 +67,10 @@ test('acusado ausente não gera entrevista nem interrogatório', () => {
     assert.match(ata, /interrogatório não foi realizado/);
     assert.doesNotMatch(ata, /entrevista|permanecer calado/);
 });
+
+test('a ata informa a forma do sorteio', () => {
+    const com = modo => { const c = contexto(); c.sorteio.modo = modo; return Ata.montar(minimo(), c); };
+    assert.match(com('fisica'), /retirada das cédulas da urna/);
+    assert.doesNotMatch(com('fisica'), /por sistema eletrônico/);
+    assert.match(com('eletronico'), /por sistema eletrônico/);
+});

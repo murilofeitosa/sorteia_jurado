@@ -18,7 +18,7 @@ O sistema está dividido em três seções intuitivas que guiam o usuário atrav
     * **Controle de Quórum:** Só libera o sorteio com pelo menos 15 jurados presentes (CPP, art. 463).
 
 2.  **🎲 Sorteio do Conselho de Sentença:**
-    * **Sorteio Dinâmico:** Sorteia um jurado por vez, com o gerador aleatório criptográfico do navegador.
+    * **Sorteio Dinâmico:** Dois modos. Na **urna física**, o juiz retira a cédula e o nome é registrado no sistema. No **eletrônico**, o sistema sorteia com o gerador criptográfico do navegador; use só com autorização do juiz, pois o CPP descreve urna e cédulas (arts. 462 e 467).
     * **Gerenciamento de Recusas:** Consulta primeiro a defesa e depois o Ministério Público (CPP, art. 468), com três recusas para cada acusado e três para o Ministério Público. Havendo vários réus, o juiz pode fixar outro limite para o MP.
     * **Registro do Sorteio:** Guarda data e hora de cada sorteio, decisão, correção e reinício, e permite baixar tudo em `.txt`.
     * **Painel em Tempo Real:** Exibe de forma clara e instantânea a composição do Conselho de Sentença, os jurados recusados e os impedidos, garantindo transparência ao processo.

@@ -10,7 +10,7 @@ const Juri = new Function('crypto', `${codigo}; return Juri;`)(require('node:cry
 
 const nomes = n => Array.from({ length: n }, (_, i) => `Jurado ${i + 1}`);
 const primeiro = () => 0;
-const criar = (n, reus = ['Réu A'], limiteMP = 3) => Juri.criar(nomes(n), reus, limiteMP);
+const criar = (n, reus = ['Réu A'], limiteMP = 3, modo = 'eletronico') => Juri.criar(nomes(n), reus, limiteMP, modo);
 function aceitarProximo(s) {
     Juri.sortear(s, primeiro);
     Juri.semImpedimento(s);
@@ -158,4 +158,35 @@ test('o limite do MP só passa de 3 com vários réus', () => {
     assert.throws(() => criar(15, ['Réu A', 'Réu B'], 7));
     assert.throws(() => criar(15, ['Réu A'], NaN));
     assert.equal(criar(15, ['Réu A', 'Réu B'], 6).limiteMP, 6);
+});
+
+test('é preciso escolher a forma do sorteio', () => {
+    assert.throws(() => criar(15, ['Réu A'], 3, ''), /forma do sorteio/);
+});
+
+test('urna física: só entra nome que está na urna, e uma vez', () => {
+    const s = criar(15, ['Réu A'], 3, 'fisica');
+    assert.throws(() => Juri.sortear(s), /urna física/);
+    assert.throws(() => Juri.registrarRetirado(s, ''));
+    assert.throws(() => Juri.registrarRetirado(s, 'Estranho'));
+    Juri.registrarRetirado(s, 'Jurado 9');
+    assert.equal(s.sorteado, 'Jurado 9');
+    Juri.semImpedimento(s);
+    Juri.manifestar(s, 'defesa', 'recusa');
+    assert.throws(() => Juri.registrarRetirado(s, 'Jurado 9'));
+});
+
+test('urna física: nome errado pode ser corrigido e fica no registro', () => {
+    const s = criar(15, ['Réu A'], 3, 'fisica');
+    Juri.registrarRetirado(s, 'Jurado 9');
+    Juri.desfazer(s);
+    assert.equal(s.fase, 'sortear');
+    assert.equal(s.urna.length, 15);
+    assert.equal(s.eventos.at(-1).jurado, 'Jurado 9');
+    assert.match(s.eventos.at(-1).tipo, /engano/);
+    assert.throws(() => Juri.desfazer(s));
+});
+
+test('no sorteio eletrônico, ninguém escolhe o nome', () => {
+    assert.throws(() => Juri.registrarRetirado(criar(15), 'Jurado 1'), /eletrônico/);
 });
