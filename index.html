@@ -5,533 +5,569 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sistema do Tribunal do Júri - Ceará</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
+        /* ===== Tokens primitivos ===== */
+        :root {
+            --verde-50: #edf4f0;
+            --verde-100: #d5e5dc;
+            --verde-700: #1f5a45;
+            --verde-800: #174636;
+            --verde-900: #103327;
+            --cinza-0: #ffffff;
+            --cinza-50: #f5f6f5;
+            --cinza-100: #eaecea;
+            --cinza-300: #c9cecb;
+            --cinza-500: #7f8883;
+            --cinza-600: #59625d;
+            --cinza-900: #1a201d;
+            --vinho-50: #f9eeee;
+            --vinho-700: #8c2b30;
+            --vinho-800: #702126;
+            --ambar-50: #fdf5e2;
+            --ambar-300: #e3c988;
+            --ambar-800: #6b4a08;
+
+            --esp-1: 4px;
+            --esp-2: 8px;
+            --esp-3: 12px;
+            --esp-4: 16px;
+            --esp-5: 24px;
+            --esp-6: 32px;
+            --esp-7: 48px;
+
+            --fonte-texto: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+            --fonte-titulo: Georgia, 'Times New Roman', serif;
+            --tam-p: 0.875rem;
+            --tam-m: 1rem;
+            --tam-g: 1.25rem;
+            --tam-gg: 1.625rem;
+            --tam-nome: clamp(2rem, 6vw, 3.25rem);
+            --raio-p: 4px;
+            --raio-m: 8px;
+
+            /* ===== Tokens semânticos ===== */
+            --cor-fundo: var(--cinza-50);
+            --cor-superficie: var(--cinza-0);
+            --cor-suave: var(--cinza-100);
+            --cor-texto: var(--cinza-900);
+            --cor-texto-2: var(--cinza-600);
+            --cor-linha: var(--cinza-300);
+            --cor-primaria: var(--verde-700);
+            --cor-primaria-hover: var(--verde-800);
+            --cor-primaria-ativa: var(--verde-900);
+            --cor-primaria-suave: var(--verde-50);
+            --cor-sobre-primaria: var(--cinza-0);
+            --cor-perigo: var(--vinho-700);
+            --cor-perigo-hover: var(--vinho-800);
+            --cor-perigo-suave: var(--vinho-50);
+            --cor-aviso-fundo: var(--ambar-50);
+            --cor-aviso-linha: var(--ambar-300);
+            --cor-aviso-texto: var(--ambar-800);
+
+            /* ===== Tokens de componente ===== */
+            --topo-fundo: var(--verde-900);
+            --topo-texto: var(--cinza-0);
+            --topo-texto-2: var(--verde-100);
+            --botao-altura: 44px;
+            --botao-raio: var(--raio-p);
+            --campo-altura: 44px;
+            --campo-borda: var(--cinza-500);
+            --campo-raio: var(--raio-p);
+            --cartao-raio: var(--raio-m);
+            --cartao-espaco: var(--esp-5);
+            --foco: 0 0 0 2px var(--cor-superficie), 0 0 0 4px var(--cor-primaria);
         }
 
+        /* ===== Base ===== */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-padding-top: 110px; scroll-padding-bottom: 110px; }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
+            font: var(--tam-m)/1.5 var(--fonte-texto);
+            color: var(--cor-texto);
+            background: var(--cor-fundo);
         }
+        h1, h2, h3 { line-height: 1.25; text-wrap: balance; }
+        .largura { max-width: 1120px; margin-inline: auto; padding-inline: var(--esp-4); }
+        .dica { color: var(--cor-texto-2); max-width: 70ch; margin-bottom: var(--esp-4); }
+        [hidden] { display: none !important; }
+        :focus-visible { outline: none; box-shadow: var(--foco); }
 
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
-            overflow: hidden;
+        /* ===== Topo e etapas ===== */
+        .topo { background: var(--topo-fundo); color: var(--topo-texto); }
+        .topo .largura {
+            display: flex; flex-wrap: wrap; gap: var(--esp-1) var(--esp-5);
+            align-items: baseline; justify-content: space-between;
+            padding-block: var(--esp-4);
         }
+        .topo h1 { font: 400 var(--tam-gg)/1.25 var(--fonte-titulo); }
+        .topo p { color: var(--topo-texto-2); font-size: var(--tam-p); overflow-wrap: anywhere; }
 
-        .header {
-            background: linear-gradient(45deg, #2c3e50, #34495e);
-            color: white;
-            padding: 30px;
-            text-align: center;
+        .etapas {
+            position: sticky; top: 0; z-index: 5;
+            background: var(--cor-superficie);
+            border-bottom: 1px solid var(--cor-linha);
         }
-
-        .header h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
-        }
-
-        .header p {
-            font-size: 1.2em;
-            opacity: 0.9;
-        }
-
-        .tabs {
-            display: flex;
-            background: #f8f9fa;
-            border-bottom: 2px solid #e9ecef;
-        }
-
+        .etapas .largura { display: grid; grid-template-columns: repeat(3, 1fr); }
         .tab {
-            flex: 1;
-            padding: 20px;
-            text-align: center;
-            cursor: pointer;
-            background: #f8f9fa;
-            border: none;
-            font-size: 1.1em;
-            font-weight: bold;
-            transition: all 0.3s ease;
+            min-height: 64px; padding: var(--esp-2) var(--esp-3);
+            font: inherit; text-align: left; color: var(--cor-texto-2);
+            background: none; border: 0; border-bottom: 3px solid transparent; cursor: pointer;
         }
+        .tab strong { display: block; font-weight: 600; }
+        .tab span { display: block; font-size: var(--tam-p); font-variant-numeric: tabular-nums; }
+        .tab:hover { background: var(--cor-fundo); }
+        .tab.active { color: var(--cor-primaria); border-bottom-color: var(--cor-primaria); }
 
-        .tab:hover {
-            background: #e9ecef;
-        }
+        main { padding-block: var(--esp-5) var(--esp-7); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
 
-        .tab.active {
-            background: #007bff;
-            color: white;
-        }
-
-        .tab-content {
-            display: none;
-            padding: 30px;
-            max-height: 70vh;
-            overflow-y: auto;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
+        /* ===== Cartões ===== */
         .section {
-            margin-bottom: 30px;
-            padding: 20px;
-            background: #f8f9fa;
-            border-radius: 10px;
-            border-left: 5px solid #007bff;
+            background: var(--cor-superficie);
+            border: 1px solid var(--cor-linha);
+            border-radius: var(--cartao-raio);
+            padding: var(--cartao-espaco);
+            margin-bottom: var(--esp-4);
         }
-
-        .section h3 {
-            color: #2c3e50;
-            margin-bottom: 20px;
-            font-size: 1.3em;
-            display: flex;
-            align-items: center;
-        }
-
-        .section h3::before {
-            content: "📋";
-            margin-right: 10px;
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: bold;
-            color: #2c3e50;
-        }
-
-        .form-group input,
-        .form-group select,
-        .form-group textarea {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid #e9ecef;
-            border-radius: 8px;
-            font-size: 1em;
-            transition: border-color 0.3s ease;
-        }
-
-        .form-group input:focus,
-        .form-group select:focus,
-        .form-group textarea:focus {
-            outline: none;
-            border-color: #007bff;
-        }
-
-        .form-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
-
-        @media (max-width: 768px) {
-            .form-row {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .btn {
-            padding: 15px 30px;
-            border: none;
-            border-radius: 8px;
-            font-size: 1.1em;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin: 10px;
-            text-decoration: none;
-            display: inline-block;
-            text-align: center;
-        }
-
-        .btn-primary {
-            background: linear-gradient(45deg, #007bff, #0056b3);
-            color: white;
-        }
-
-        .btn-success {
-            background: linear-gradient(45deg, #28a745, #1e7e34);
-            color: white;
-        }
-
-        .btn-warning {
-            background: linear-gradient(45deg, #ffc107, #e0a800);
-            color: #212529;
-        }
-
-        .btn-danger {
-            background: linear-gradient(45deg, #dc3545, #c82333);
-            color: white;
-        }
-
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-        }
-
-        .jurado-item {
-            background: white;
-            padding: 15px;
-            margin: 10px 0;
-            border-radius: 8px;
-            border: 2px solid #e9ecef;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .jurado-name {
-            font-weight: bold;
-            color: #2c3e50;
-        }
-
-        .checkbox-group {
-            display: flex;
-            gap: 20px;
-            align-items: center;
-        }
-
-        .checkbox-item {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .checkbox-item input[type="checkbox"] {
-            width: auto;
-            transform: scale(1.2);
-        }
-
-        .lista-resultado {
-            background: white;
-            border: 2px solid #007bff;
-            border-radius: 8px;
-            padding: 15px;
-            margin: 10px 0;
-            min-height: 200px;
-        }
-
-        .lista-resultado h4 {
-            color: #007bff;
-            margin-bottom: 15px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid #e9ecef;
-        }
-
-        .lista-item {
-            background: #f0f8ff;
-            padding: 8px 12px;
-            margin: 5px 0;
-            border-radius: 5px;
-            border-left: 3px solid #007bff;
-        }
-
-        .resultado-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 20px;
-            margin-top: 20px;
-        }
-
-        .condicional {
-            display: none;
-            margin-top: 15px;
-            padding: 15px;
-            background: #e7f3ff;
-            border-radius: 8px;
-            border-left: 4px solid #007bff;
-        }
-
-        .condicional.ativo {
-            display: block;
-            animation: fadeIn 0.3s ease;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
+        .section h2 { font-size: var(--tam-g); font-weight: 600; margin-bottom: var(--esp-4); }
+        .section h3 { font-size: var(--tam-m); font-weight: 600; margin-bottom: var(--esp-2); }
         .alert {
-            padding: 15px;
-            margin: 20px 0;
-            border-radius: 8px;
-            font-weight: bold;
+            display: none; margin-bottom: var(--esp-4); padding: var(--esp-3) var(--esp-4);
+            color: var(--cor-aviso-texto); background: var(--cor-aviso-fundo);
+            border: 1px solid var(--cor-aviso-linha); border-radius: var(--cartao-raio);
         }
 
-        .alert-success {
-            background: #d4edda;
-            border: 1px solid #c3e6cb;
-            color: #155724;
+        /* ===== Campos ===== */
+        .form-group { margin-bottom: var(--esp-4); min-width: 0; }
+        .section > .form-group:last-child { margin-bottom: 0; }
+        .form-group > label { display: block; font-weight: 500; margin-bottom: var(--esp-1); }
+        .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--esp-4); align-items: end; }
+        input:not([type="checkbox"]), select, textarea {
+            width: 100%; min-height: var(--campo-altura);
+            padding: var(--esp-2) var(--esp-3);
+            font: inherit; color: inherit; background: var(--cor-superficie);
+            border: 1px solid var(--campo-borda); border-radius: var(--campo-raio);
+        }
+        textarea { resize: vertical; display: block; }
+        ::placeholder { color: var(--cor-texto-2); opacity: 1; }
+        input:focus-visible, select:focus-visible, textarea:focus-visible { border-color: var(--cor-primaria); }
+        input[type="checkbox"] { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--cor-primaria); }
+        .condicional {
+            display: none; padding: var(--esp-4); margin-bottom: var(--esp-4);
+            background: var(--cor-fundo); border-radius: var(--raio-p);
+        }
+        .condicional.ativo { display: block; }
+        .condicional > :last-child, .condicional > .form-row:last-child > .form-group { margin-bottom: 0; }
+        .dynamic-field-container { display: flex; gap: var(--esp-2); margin-bottom: var(--esp-2); }
+
+        /* ===== Botões ===== */
+        .btn {
+            min-height: var(--botao-altura); padding: var(--esp-2) var(--esp-4);
+            font: 600 var(--tam-m)/1.25 var(--fonte-texto);
+            color: var(--cor-primaria); background: var(--cor-superficie);
+            border: 1px solid var(--cor-primaria); border-radius: var(--botao-raio);
+            cursor: pointer; transition: background-color 150ms, color 150ms;
+        }
+        .btn:hover { background: var(--cor-primaria-suave); }
+        .btn-primary { color: var(--cor-sobre-primaria); background: var(--cor-primaria); }
+        .btn-primary:hover { background: var(--cor-primaria-hover); }
+        .btn-primary:active { background: var(--cor-primaria-ativa); }
+        .btn-recusa { color: var(--cor-sobre-primaria); background: var(--cor-perigo); border-color: var(--cor-perigo); }
+        .btn-recusa:hover { background: var(--cor-perigo-hover); }
+        .btn-danger { color: var(--cor-perigo); border-color: var(--cor-perigo); }
+        .btn-danger:hover { background: var(--cor-perigo-suave); }
+        .btn-texto { border-color: transparent; background: none; text-decoration: underline; text-underline-offset: 3px; }
+        .btn:disabled { color: var(--cor-texto-2); background: var(--cor-suave); border-color: var(--cor-linha); cursor: not-allowed; }
+        .acoes { display: flex; flex-wrap: wrap; gap: var(--esp-2); align-items: center; }
+
+        /* ===== Presença ===== */
+        .contagem {
+            display: flex; flex-wrap: wrap; gap: var(--esp-1) var(--esp-5);
+            padding-block: var(--esp-3); margin-top: var(--esp-4);
+            border-block: 1px solid var(--cor-linha); font-variant-numeric: tabular-nums;
+        }
+        .contagem .falta { color: var(--cor-perigo); font-weight: 600; }
+        #lista-jurados-container { counter-reset: jurado; margin-bottom: var(--esp-4); }
+        .jurado-item {
+            counter-increment: jurado;
+            display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto; align-items: center; gap: 0 var(--esp-3);
+            min-height: 48px; padding-right: var(--esp-3); border-bottom: 1px solid var(--cor-suave);
+        }
+        .jurado-item::before { content: counter(jurado); color: var(--cor-texto-2); font-variant-numeric: tabular-nums; text-align: right; }
+        .jurado-item:has(input[id^="presente"]:checked) { background: var(--cor-primaria-suave); }
+        .jurado-name { overflow-wrap: anywhere; }
+        .checkbox-group { display: flex; gap: var(--esp-4); }
+        .checkbox-item, .ato { display: flex; align-items: center; gap: var(--esp-2); }
+        .checkbox-item label { padding-block: var(--esp-3); cursor: pointer; }
+
+        /* ===== Sorteio ===== */
+        details.section > summary { cursor: pointer; font-weight: 600; min-height: 28px; }
+        details.section[open] > summary { margin-bottom: var(--esp-4); }
+        .plenario { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--esp-4); margin-bottom: var(--esp-4); }
+        .plenario > .section { margin: 0; }
+        #painel-sorteio { display: flex; flex-direction: column; gap: var(--esp-4); min-height: 340px; }
+        #painel-sorteio .btn-texto { margin-top: auto; align-self: flex-start; padding-inline: 0; }
+        .sorteado { font: 400 var(--tam-nome)/1.15 var(--fonte-titulo); overflow-wrap: anywhere; }
+        .ordem { display: flex; flex-wrap: wrap; gap: var(--esp-1) var(--esp-4); list-style: none; font-size: var(--tam-p); color: var(--cor-texto-2); }
+        .ordem li { padding-bottom: 2px; border-bottom: 2px solid transparent; }
+        .ordem [aria-current] { color: var(--cor-primaria); font-weight: 600; border-color: var(--cor-primaria); }
+        .pergunta { font-size: var(--tam-g); }
+        .decisao { display: grid; grid-template-columns: 1fr 1fr; gap: var(--esp-3); }
+        .decisao .btn { min-height: 56px; }
+        .escolha { display: flex; gap: var(--esp-2); }
+        .escolha .btn { flex-shrink: 0; }
+        .cadeiras { list-style: none; }
+        .cadeiras li {
+            display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: var(--esp-3); align-items: center;
+            min-height: 44px; border-bottom: 1px solid var(--cor-suave); color: var(--cor-texto-2);
+        }
+        .cadeiras li.ocupada { color: var(--cor-texto); font-weight: 600; }
+        .cadeiras b { font: 400 var(--tam-g)/1 var(--fonte-titulo); color: var(--cor-primaria); text-align: right; }
+        .cadeiras span { overflow-wrap: anywhere; }
+        .resultado-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--esp-5); }
+        .lista-item { padding-block: var(--esp-2); border-top: 1px solid var(--cor-suave); overflow-wrap: anywhere; }
+        .vazio { color: var(--cor-texto-2); }
+
+        /* ===== Ata ===== */
+        .ata-grade { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--esp-5); align-items: start; }
+        .indice { position: sticky; top: 88px; font-size: var(--tam-p); }
+        .indice a { display: block; padding: var(--esp-2) 0; color: var(--cor-texto-2); text-decoration: none; }
+        .indice a:hover { color: var(--cor-primaria); text-decoration: underline; }
+        .ato { align-items: flex-start; }
+        .ato input { margin-top: 10px; }
+        .ato label { padding-block: var(--esp-2); cursor: pointer; }
+        .barra-ata {
+            position: sticky; bottom: 0; z-index: 4;
+            display: flex; flex-wrap: wrap; gap: var(--esp-2) var(--esp-4); align-items: center; justify-content: space-between;
+            padding: var(--esp-3) var(--esp-4); background: var(--cor-superficie);
+            border: 1px solid var(--cor-linha); border-radius: var(--cartao-raio);
         }
 
-        .alert-error {
-            background: #f8d7da;
-            border: 1px solid #f5c6cb;
-            color: #721c24;
+        /* ===== Janela de mensagem ===== */
+        dialog {
+            width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto;
+            padding: var(--esp-5); color: inherit; background: var(--cor-superficie);
+            border: 1px solid var(--cor-linha); border-radius: var(--cartao-raio);
         }
+        dialog::backdrop { background: rgb(16 51 39 / 0.55); }
+        dialog h2 { font-size: var(--tam-g); margin-bottom: var(--esp-3); }
+        #dialogo-texto { white-space: pre-line; overflow-wrap: anywhere; margin-bottom: var(--esp-4); }
+        dialog .form-group { margin-bottom: var(--esp-5); }
+        dialog .acoes { justify-content: flex-end; }
 
-        .loading {
-            display: none;
-            text-align: center;
-            padding: 20px;
-        }
+        .rodape { padding-block: var(--esp-4); font-size: var(--tam-p); color: var(--cor-texto-2); border-top: 1px solid var(--cor-linha); }
 
-        .loading.ativo {
-            display: block;
+        @media (max-width: 960px) {
+            .ata-grade { grid-template-columns: minmax(0, 1fr); }
+            .indice { display: none; }
         }
-
-        .progress-bar {
-            width: 100%;
-            height: 6px;
-            background: #e9ecef;
-            border-radius: 3px;
-            overflow: hidden;
-            margin: 20px 0;
+        @media (max-width: 720px) {
+            :root { --cartao-espaco: var(--esp-4); }
+            .form-row, .plenario, .resultado-grid { grid-template-columns: minmax(0, 1fr); }
+            .etapas .largura { padding-inline: 0; }
+            .tab { padding-inline: var(--esp-2); line-height: 1.3; }
+            .topo h1 { font-size: var(--tam-g); }
+            #painel-sorteio { min-height: 300px; }
+            .jurado-item { grid-template-columns: 1.5rem minmax(0, 1fr); padding-top: var(--esp-2); }
+            .checkbox-group { grid-column: 2; }
+            .barra-ata .btn-primary { flex: 1; }
         }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(45deg, #007bff, #0056b3);
-            width: 0%;
-            transition: width 0.3s ease;
+        @media (max-width: 420px) {
+            .escolha { flex-direction: column; }
         }
-        
-        .dynamic-field-container {
-            margin-bottom: 15px;
-        }
-        
-        .btn-add-field {
-            background: #6c757d;
-            color: white;
-            padding: 8px 15px;
-            font-size: 0.9em;
-            margin-top: 5px;
-        }
-        
-        .btn-remove-field {
-            background: #dc3545;
-            color: white;
-            padding: 5px 10px;
-            font-size: 0.8em;
-            margin-left: 10px;
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>⚖️ Sistema do Tribunal do Júri</h1>
-            <p>Estado do Ceará</p>
-            <p>Desenvolvido por Murilo Feitosa</p>
+    <header class="topo">
+        <div class="largura">
+            <h1>Sistema do Tribunal do Júri</h1>
+            <p id="topo-sessao">Estado do Ceará</p>
         </div>
+    </header>
 
-        <div class="tabs">
-            <button class="tab active" onclick="abrirAba('presenca')">📋 Presença dos Jurados</button>
-            <button class="tab" onclick="abrirAba('sorteio')">🎲 Sorteio do Conselho</button>
-            <button class="tab" onclick="abrirAba('ata')">📄 Dados da Ata</button>
+    <nav class="etapas">
+        <div class="largura" role="tablist" aria-label="Etapas da sessão">
+            <button class="tab active" role="tab" id="tab-presenca" aria-controls="presenca" aria-selected="true" onclick="abrirAba('presenca')"><strong>Presença</strong><span id="estado-presenca"></span></button>
+            <button class="tab" role="tab" id="tab-sorteio" aria-controls="sorteio" aria-selected="false" tabindex="-1" onclick="abrirAba('sorteio')"><strong>Sorteio</strong><span id="estado-sorteio"></span></button>
+            <button class="tab" role="tab" id="tab-ata" aria-controls="ata" aria-selected="false" tabindex="-1" onclick="abrirAba('ata')"><strong>Ata</strong><span id="estado-ata"></span></button>
         </div>
+    </nav>
 
-        <div id="presenca" class="tab-content active">
+    <main class="largura">
+        <div id="aviso-sessao" class="alert" role="status"></div>
+
+        <div id="presenca" role="tabpanel" aria-labelledby="tab-presenca" class="tab-content active">
             <div class="section">
-                <h3>Configuração Inicial</h3>
+                <h2>Unidade e responsável</h2>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Comarca:</label>
+                        <label for="comarca">Comarca</label>
                         <input type="text" id="comarca" placeholder="Ex: Tauá, Fortaleza, Juazeiro do Norte...">
                     </div>
                     <div class="form-group">
-                        <label>Unidade Judiciária:</label>
+                        <label for="unidade-judiciaria">Unidade judiciária</label>
                         <input type="text" id="unidade-judiciaria" placeholder="Ex: 1ª Vara, 2ª Vara Criminal...">
                     </div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Nome do Digitador:</label>
+                        <label for="nome-digitador">Nome do digitador</label>
                         <input type="text" id="nome-digitador" placeholder="Seu nome completo">
                     </div>
                     <div class="form-group">
-                        <label>Cargo do Digitador:</label>
+                        <label for="cargo-digitador">Cargo do digitador</label>
                         <input type="text" id="cargo-digitador" placeholder="Ex: Diretor de Secretaria, Escrevente...">
                     </div>
                 </div>
             </div>
             
             <div class="section">
-                <h3>Lista de Jurados Convocados</h3>
+                <h2>Acusados</h2>
+                <p class="dica">Informe todos antes do sorteio: cada acusado tem 3 recusas próprias, mesmo com defensor comum.</p>
                 <div class="form-group">
-                    <label>Digite os nomes dos jurados (um por linha):</label>
-                    <textarea id="lista-jurados-input" rows="10" placeholder="Digite um jurado por linha"></textarea>
+                    <div id="acusados-container">
+                        <div class="dynamic-field-container">
+                            <input type="text" class="nome-acusado" aria-label="Nome do acusado" placeholder="Nome completo do réu">
+                        </div>
+                    </div>
+                    <button type="button" class="btn" onclick="adicionarAcusado()">Adicionar outro réu</button>
                 </div>
-                <div style="margin-bottom: 20px;">
-                    <button class="btn btn-primary" onclick="carregarJurados()">📋 Carregar Jurados</button>
-                    <button class="btn btn-primary" onclick="marcarTodos()">✅ Marcar Todos como Presentes</button>
-                    <button class="btn btn-warning" onclick="limparTodos()">🔄 Limpar Seleções</button>
-                    <button class="btn btn-success" onclick="registrarPresenca()">💾 Registrar Presenças</button>
-                </div>
-                <div id="lista-jurados-container"></div>
             </div>
-        </div>
 
-        <div id="sorteio" class="tab-content">
             <div class="section">
-                <h3>Sorteio do Conselho de Sentença</h3>
-                <div style="text-align: center; margin-bottom: 30px;">
-                    <button class="btn btn-success" onclick="iniciarSorteio()" style="font-size: 1.3em; padding: 20px 40px;">
-                        🎲 INICIAR SORTEIO DO CONSELHO
-                    </button>
+                <h2>Jurados convocados</h2>
+                <div class="form-group">
+                    <label for="lista-jurados-input">Nomes dos jurados, um por linha</label>
+                    <textarea id="lista-jurados-input" rows="10"></textarea>
                 </div>
-                
-                <div class="resultado-grid">
-                    <div class="lista-resultado">
-                        <h4>👥 Conselho de Sentença (7 jurados)</h4>
-                        <div id="conselho-lista"></div>
-                    </div>
-                    <div class="lista-resultado">
-                        <h4>❌ Recusados pela Defesa</h4>
-                        <div id="recusados-defesa"></div>
-                    </div>
-                    <div class="lista-resultado">
-                        <h4>❌ Recusados pela Acusação</h4>
-                        <div id="recusados-acusacao"></div>
-                    </div>
-                    <div class="lista-resultado">
-                        <h4>🚫 Impedidos (Foro Íntimo)</h4>
-                        <div id="impedidos-lista"></div>
+                <button class="btn" onclick="carregarJurados()">Carregar lista</button>
+                <div id="area-presenca" hidden>
+                    <div class="contagem" id="contagem" role="status"></div>
+                    <div id="lista-jurados-container"></div>
+                    <div class="acoes">
+                        <button class="btn btn-primary" id="btn-registrar" onclick="registrarPresenca()">Registrar presença</button>
+                        <button class="btn" onclick="marcarTodos()">Marcar todos como presentes</button>
+                        <button class="btn btn-texto" onclick="limparTodos()">Limpar marcações</button>
                     </div>
                 </div>
             </div>
+
+            <div class="section">
+                <h2>Dados neste navegador</h2>
+                <p class="dica">Os dados ficam salvos só neste navegador. Em computador compartilhado, apague-os ao terminar.</p>
+                <button class="btn btn-danger" onclick="apagarSessao()">Apagar dados da sessão</button>
+            </div>
         </div>
 
-        <div id="ata" class="tab-content">
-            <form id="form-ata">
+        <div id="sorteio" role="tabpanel" aria-labelledby="tab-sorteio" class="tab-content">
+            <details class="section" id="config-sorteio" open>
+                <summary id="config-titulo">Preparação do sorteio</summary>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="modo-sorteio">Forma do sorteio</label>
+                        <select id="modo-sorteio">
+                            <option value="">Selecione</option>
+                            <option value="fisica">Urna física</option>
+                            <option value="eletronico">Eletrônico</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="limite-mp">Recusas do Ministério Público</label>
+                        <input type="number" id="limite-mp" min="3" value="3">
+                    </div>
+                </div>
+                <p class="dica">Na urna física, o juiz retira a cédula e o nome é registrado aqui. No eletrônico, o sistema sorteia: use só com autorização do juiz. O MP tem 3 recusas; só aumente se o juiz fixar outro número, havendo vários réus.</p>
+                <button class="btn btn-primary" id="btn-iniciar-sorteio" onclick="iniciarSorteio()">Iniciar sorteio</button>
+            </details>
+
+            <div id="area-sorteio" hidden>
+                <div class="plenario">
+                    <div class="section" id="painel-sorteio" aria-live="polite"></div>
+                    <div class="section">
+                        <h2>Conselho de Sentença</h2>
+                        <ol class="cadeiras" id="conselho-lista"></ol>
+                    </div>
+                </div>
                 <div class="section">
-                    <h3>Dados Básicos da Sessão</h3>
+                    <div class="resultado-grid">
+                        <div><h3>Recusados pela Defesa</h3><div id="recusados-defesa"></div></div>
+                        <div><h3>Recusados pelo Ministério Público</h3><div id="recusados-acusacao"></div></div>
+                        <div><h3>Excluídos</h3><div id="impedidos-lista"></div></div>
+                    </div>
+                </div>
+                <button class="btn" id="btn-registro" onclick="baixarRegistro()">Baixar registro do sorteio</button>
+            </div>
+        </div>
+
+        <div id="ata" role="tabpanel" aria-labelledby="tab-ata" class="tab-content">
+            <form id="form-ata" class="ata-grade" onsubmit="return false">
+                <nav class="indice" aria-label="Seções da ata">
+                    <a href="#secao-1">Dados básicos da sessão</a>
+                    <a href="#secao-2">Profissionais envolvidos</a>
+                    <a href="#secao-3">Dispensas e suplentes</a>
+                    <a href="#secao-4">Atos praticados na sessão</a>
+                    <a href="#secao-5">Instrução plenária</a>
+                    <a href="#secao-6">Diligências e quesitos</a>
+                    <a href="#secao-7">Debates orais</a>
+                    <a href="#secao-8">Resultado do julgamento</a>
+                    <a href="#secao-9">Outras ocorrências</a>
+                    <a href="#secao-10">Próxima sessão</a>
+                </nav>
+                <div>
+                <div class="section" id="secao-1">
+                    <h2>Dados básicos da sessão</h2>
                     <div class="form-row">
                         <div class="form-group">
-                            <label>Número da Sessão:</label>
+                            <label for="numero-sessao">Número da sessão</label>
                             <input type="number" id="numero-sessao" placeholder="Ex: 1, 2, 3...">
                         </div>
                         <div class="form-group">
-                            <label>Data da Sessão:</label>
+                            <label for="data-sessao">Data da sessão</label>
                             <input type="date" id="data-sessao">
                         </div>
                     </div>
                     <div class="form-row">
                         <div class="form-group">
-                            <label>Hora da Sessão:</label>
+                            <label for="hora-sessao">Hora da sessão</label>
                             <input type="time" id="hora-sessao">
                         </div>
                         <div class="form-group">
-                            <label>Número do Processo:</label>
+                            <label for="numero-processo">Número do processo</label>
                             <input type="text" id="numero-processo" placeholder="0000000-00.0000.8.06.0000">
                         </div>
                     </div>
                 </div>
 
-                <div class="section">
-                    <h3>Profissionais Envolvidos</h3>
+                <div class="section" id="secao-2">
+                    <h2>Profissionais envolvidos</h2>
                     <div class="form-row">
                         <div class="form-group">
-                            <label>Nome do Juiz:</label>
+                            <label for="nome-juiz">Nome do juiz</label>
                             <input type="text" id="nome-juiz" placeholder="Dr. [Nome do Juiz]">
                         </div>
                         <div class="form-group">
-                            <label>Nome do Promotor:</label>
+                            <label for="nome-promotor">Nome do promotor</label>
                             <input type="text" id="nome-promotor" placeholder="Dr. [Nome do Promotor]">
                         </div>
                     </div>
                     <div class="form-row">
                         <div class="form-group">
-                            <label>Tipo de Defensor:</label>
+                            <label for="tipo-defensor">Tipo de defensor</label>
                             <select id="tipo-defensor" onchange="mostrarOAB()">
                                 <option value="Defensor Público">Defensor Público</option>
                                 <option value="Advogado(a)">Advogado(a)</option>
                             </select>
                         </div>
                         <div class="form-group">
-                            <label>Nome do Defensor:</label>
+                            <label for="nome-defensor">Nome do defensor</label>
                             <input type="text" id="nome-defensor" placeholder="Nome completo">
                         </div>
                     </div>
                     <div class="form-group condicional" id="campo-oab">
-                        <label>OAB/UF:</label>
+                        <label for="oab">OAB/UF</label>
                         <input type="text" id="oab" placeholder="Ex: 12345/CE">
                     </div>
                     
-                    <div class="form-group">
-                        <label>Acusado(s):</label>
-                        <div id="acusados-container">
-                            <div class="dynamic-field-container">
-                                <input type="text" class="nome-acusado" placeholder="Nome completo do réu">
-                            </div>
-                        </div>
-                        <button type="button" class="btn btn-add-field" onclick="adicionarAcusado()">+ Adicionar outro réu</button>
-                    </div>
                 </div>
 
-                <div class="section">
-                    <h3>Dispensas e Suplentes</h3>
+                <div class="section" id="secao-3">
+                    <h2>Dispensas e suplentes</h2>
                     <div class="form-group">
-                        <label>Jurados Dispensados:</label>
+                        <label for="jurados-dispensados">Jurados dispensados</label>
                         <textarea id="jurados-dispensados" placeholder="Liste os jurados dispensados, separados por vírgula" rows="2"></textarea>
                     </div>
                     <div class="form-group">
-                        <label>Fundamento da Dispensa:</label>
+                        <label for="fundamento-dispensa">Fundamento da dispensa</label>
                         <textarea id="fundamento-dispensa" placeholder="Justificativa legal para as dispensas" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="houve-sancao">Houve sanção aos jurados ausentes sem justificativa?</label>
+                        <select id="houve-sancao">
+                            <option value="">Selecione</option>
+                            <option>Não</option>
+                            <option>Sim</option>
+                        </select>
+                    </div>
+                    <div class="form-group condicional" data-se="houve-sancao" data-vale="Sim">
+                        <label for="sancao-ausentes">Sanção aplicada</label>
+                        <textarea id="sancao-ausentes" rows="2"></textarea>
                     </div>
                     <div class="form-row">
                         <div class="form-group">
-                            <label>Foram sorteados suplentes?</label>
+                            <label for="suplentes">Foram sorteados suplentes?</label>
                             <select id="suplentes" onchange="mostrarSuplentes()">
                                 <option value="Não">Não</option>
                                 <option value="Sim">Sim</option>
                             </select>
                         </div>
                         <div class="form-group condicional" id="campo-suplentes">
-                            <label>Nome(s) dos suplentes:</label>
+                            <label for="nomes-suplentes">Nome(s) dos suplentes</label>
                             <input type="text" id="nomes-suplentes" placeholder="Nome dos suplentes sorteados">
                         </div>
                     </div>
                     <div class="form-group">
-                        <label>Testemunhas Dispensadas:</label>
+                        <label for="testemunhas-dispensadas">Testemunhas dispensadas</label>
                         <textarea id="testemunhas-dispensadas" placeholder="Testemunhas dispensadas de comum acordo" rows="2"></textarea>
                     </div>
                 </div>
 
-                <div class="section">
-                    <h3>Instrução Plenária</h3>
+                <div class="section" id="secao-4">
+                    <h2>Atos praticados na sessão</h2>
+                    <p class="dica">Marque só o que ocorreu. O que não for marcado não entra na ata.</p>
+                    <div id="lista-atos"></div>
+                </div>
+
+                <div class="section" id="secao-5">
+                    <h2>Instrução plenária</h2>
+                    <div class="form-group">
+                        <label for="houve-gravacao">Houve gravação audiovisual?</label>
+                        <select id="houve-gravacao">
+                            <option value="">Selecione</option>
+                            <option>Não</option>
+                            <option>Sim</option>
+                        </select>
+                    </div>
+                    <div class="form-group condicional" data-se="houve-gravacao" data-vale="Sim">
+                        <label for="sistema-gravacao">Sistema usado na gravação</label>
+                        <textarea id="sistema-gravacao" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="interrogatorio">Como foi o interrogatório?</label>
+                        <select id="interrogatorio">
+                            <option value="">Selecione</option>
+                            <option>Respondeu às perguntas</option>
+                            <option>Respondeu em parte</option>
+                            <option>Ficou em silêncio</option>
+                            <option>Acusado ausente</option>
+                            <option>Outra situação</option>
+                        </select>
+                    </div>
+                    <div class="form-group condicional" data-se="interrogatorio" data-vale="Outra situação">
+                        <label for="interrogatorio-descricao">Descreva o interrogatório (use também quando os réus agiram de modo diferente)</label>
+                        <textarea id="interrogatorio-descricao" rows="2"></textarea>
+                    </div>
                     <div class="form-row">
                         <div class="form-group">
-                            <label>Há vítima a ser ouvida?</label>
+                            <label for="ha-vitima">Há vítima a ser ouvida?</label>
                             <select id="ha-vitima" onchange="mostrarVitima()">
+                                <option value="">Selecione</option>
                                 <option value="Não">Não</option>
                                 <option value="Sim">Sim</option>
                             </select>
                         </div>
                         <div class="form-group condicional" id="campo-vitima">
-                            <label>Nome(s) da(s) vítima(s):</label>
+                            <label for="nome-vitima">Nome(s) da(s) vítima(s)</label>
                             <input type="text" id="nome-vitima" placeholder="Nome completo da vítima">
                         </div>
                     </div>
                     
                     <div class="form-group">
-                        <label>Há testemunhas/informantes?</label>
+                        <label for="ha-testemunhas">Há testemunhas/informantes?</label>
                         <select id="ha-testemunhas" onchange="mostrarTestemunhas()">
+                            <option value="">Selecione</option>
                             <option value="Não">Não</option>
                             <option value="Sim">Sim</option>
                         </select>
@@ -540,62 +576,106 @@
                     <div class="condicional" id="campos-testemunhas">
                         <div class="form-row">
                             <div class="form-group">
-                                <label>Testemunhas da Acusação:</label>
+                                <label for="testemunhas-acusacao">Testemunhas da acusação</label>
                                 <textarea id="testemunhas-acusacao" placeholder="Nome das testemunhas da acusação" rows="2"></textarea>
                             </div>
                             <div class="form-group">
-                                <label>Informantes da Acusação:</label>
+                                <label for="informantes-acusacao">Informantes da acusação</label>
                                 <textarea id="informantes-acusacao" placeholder="Nome dos informantes da acusação" rows="2"></textarea>
                             </div>
                         </div>
                         <div class="form-row">
                             <div class="form-group">
-                                <label>Testemunhas da Defesa:</label>
+                                <label for="testemunhas-defesa">Testemunhas da defesa</label>
                                 <textarea id="testemunhas-defesa" placeholder="Nome das testemunhas da defesa" rows="2"></textarea>
                             </div>
                             <div class="form-group">
-                                <label>Informantes da Defesa:</label>
+                                <label for="informantes-defesa">Informantes da defesa</label>
                                 <textarea id="informantes-defesa" placeholder="Nome dos informantes da defesa" rows="2"></textarea>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="section">
-                    <h3>Debates Orais</h3>
+                <div class="section" id="secao-6">
+                    <h2>Diligências e quesitos</h2>
+                    <div class="form-group">
+                        <label for="ha-diligencia">Foi requerida diligência probatória ou leitura de peças?</label>
+                        <select id="ha-diligencia" onchange="mostrarDiligencia()">
+                            <option value="">Selecione</option>
+                            <option value="Não">Não</option>
+                            <option value="Sim">Sim</option>
+                        </select>
+                    </div>
+                    <div class="condicional" id="campos-diligencia">
+                        <div class="form-group">
+                            <label for="qual-diligencia">Qual diligência ou leitura?</label>
+                            <textarea id="qual-diligencia" rows="2"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="diligencia-deferida">Foi deferida?</label>
+                            <select id="diligencia-deferida">
+                                <option value="">Selecione</option>
+                                <option value="Sim">Sim</option>
+                                <option value="Não">Não</option>
+                                <option value="Em parte">Em parte</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="fundamento-diligencia">Fundamentos da decisão</label>
+                            <textarea id="fundamento-diligencia" rows="2"></textarea>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="ha-reclamacao-quesitos">Houve requerimento ou reclamação sobre os quesitos?</label>
+                        <select id="ha-reclamacao-quesitos" onchange="mostrarQuesitos()">
+                            <option value="">Selecione</option>
+                            <option value="Não">Não</option>
+                            <option value="Sim">Sim</option>
+                        </select>
+                    </div>
+                    <div class="form-group condicional" id="campos-quesitos">
+                        <label for="reclamacao-quesitos">Requerimento ou reclamação, quem fez e o que foi decidido</label>
+                        <textarea id="reclamacao-quesitos" rows="3"></textarea>
+                    </div>
+                </div>
+
+                <div class="section" id="secao-7">
+                    <h2>Debates orais</h2>
                     <div class="form-row">
                         <div class="form-group">
-                            <label>Horário início MP:</label>
+                            <label for="hora-mp-inicio">Horário início MP</label>
                             <input type="time" id="hora-mp-inicio">
                         </div>
                         <div class="form-group">
-                            <label>Horário fim MP:</label>
+                            <label for="hora-mp-fim">Horário fim MP</label>
                             <input type="time" id="hora-mp-fim">
                         </div>
                     </div>
                     <div class="form-group">
-                        <label>Pedido do Ministério Público:</label>
+                        <label for="pedido-mp">Pedido do Ministério Público</label>
                         <textarea id="pedido-mp" placeholder="Descreva o pedido do MP (condenação, artigos, etc.)" rows="2"></textarea>
                     </div>
                     
                     <div class="form-row">
                         <div class="form-group">
-                            <label>Horário início Defesa:</label>
+                            <label for="hora-defesa-inicio">Horário início defesa</label>
                             <input type="time" id="hora-defesa-inicio">
                         </div>
                         <div class="form-group">
-                            <label>Horário fim Defesa:</label>
+                            <label for="hora-defesa-fim">Horário fim defesa</label>
                             <input type="time" id="hora-defesa-fim">
                         </div>
                     </div>
                     <div class="form-group">
-                        <label>Pedido da Defesa:</label>
+                        <label for="pedido-defesa">Pedido da defesa</label>
                         <textarea id="pedido-defesa" placeholder="Descreva o pedido da defesa (absolvição, desclassificação, etc.)" rows="2"></textarea>
                     </div>
                     
                     <div class="form-group">
-                        <label>Houve réplica?</label>
+                        <label for="houve-replica">Houve réplica?</label>
                         <select id="houve-replica" onchange="mostrarReplica()">
+                            <option value="">Selecione</option>
                             <option value="Não">Não</option>
                             <option value="Sim">Sim</option>
                         </select>
@@ -604,43 +684,83 @@
                     <div class="condicional" id="campos-replica">
                         <div class="form-row">
                             <div class="form-group">
-                                <label>Horário início réplica:</label>
+                                <label for="hora-replica-inicio">Horário início réplica</label>
                                 <input type="time" id="hora-replica-inicio">
                             </div>
                             <div class="form-group">
-                                <label>Horário fim réplica:</label>
+                                <label for="hora-replica-fim">Horário fim réplica</label>
                                 <input type="time" id="hora-replica-fim">
                             </div>
                         </div>
-                        <div class="form-row">
+                    <div class="form-group">
+                        <label for="teor-replica">O que o MP sustentou na réplica</label>
+                        <textarea id="teor-replica" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="houve-treplica">Houve tréplica?</label>
+                        <select id="houve-treplica">
+                            <option value="">Selecione</option>
+                            <option>Não</option>
+                            <option>Sim</option>
+                        </select>
+                    </div>
+                        <div class="form-row condicional" data-se="houve-treplica" data-vale="Sim">
                             <div class="form-group">
-                                <label>Horário início tréplica:</label>
+                                <label for="hora-treplica-inicio">Horário início tréplica</label>
                                 <input type="time" id="hora-treplica-inicio">
                             </div>
                             <div class="form-group">
-                                <label>Horário fim tréplica:</label>
+                                <label for="hora-treplica-fim">Horário fim tréplica</label>
                                 <input type="time" id="hora-treplica-fim">
                             </div>
                         </div>
+                    <div class="form-group condicional" data-se="houve-treplica" data-vale="Sim">
+                        <label for="teor-treplica">O que a defesa sustentou na tréplica</label>
+                        <textarea id="teor-treplica" rows="2"></textarea>
+                    </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="ha-esclarecimento">Os jurados pediram esclarecimentos após os debates?</label>
+                        <select id="ha-esclarecimento">
+                            <option value="">Selecione</option>
+                            <option>Não</option>
+                            <option>Sim</option>
+                        </select>
+                    </div>
+                    <div class="form-group condicional" data-se="ha-esclarecimento" data-vale="Sim">
+                        <label for="esclarecimento-jurados">Esclarecimento pedido e resposta</label>
+                        <textarea id="esclarecimento-jurados" rows="2"></textarea>
                     </div>
                 </div>
 
-                <div class="section">
-                    <h3>Resultado do Julgamento</h3>
+                <div class="section" id="secao-8">
+                    <h2>Resultado do julgamento</h2>
                     <div class="form-group">
-                        <label>Resultado:</label>
-                        <select id="resultado-julgamento" onchange="atualizarTextoSentenca()">
-                            <option value="Condenação">Condenação</option>
-                            <option value="Absolvição">Absolvição</option>
+                        <label for="local-votacao">Onde ocorreu a votação?</label>
+                        <select id="local-votacao">
+                            <option value="">Selecione</option>
+                            <option>Sala especial</option>
+                            <option>Plenário, sem o público</option>
                         </select>
                     </div>
-                    <div class="alert alert-success" id="texto-sentenca">
-                        Terminada a votação e assinado o termo, o MM. Juiz de Direito determinou a abertura das portas para que o público retornasse ao salão do júri e leu a SENTENÇA CONDENATÓRIA, em voz alta, tornando público o julgado.
-                    </div>
-                    
                     <div class="form-group">
-                        <label>Houve manifestação de recurso?</label>
+                        <label for="resultado-julgamento">Resultado</label>
+                        <select id="resultado-julgamento">
+                            <option value="">Selecione</option>
+                            <option value="Condenação">Condenação</option>
+                            <option value="Absolvição">Absolvição</option>
+                            <option value="Desclassificação">Desclassificação</option>
+                            <option value="Outro">Outro ou diferente para cada réu</option>
+                        </select>
+                    </div>
+                    <div class="form-group condicional" data-se="resultado-julgamento" data-vale="Desclassificação|Outro">
+                        <label for="resultado-descricao">Descreva o resultado</label>
+                        <textarea id="resultado-descricao" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="houve-recurso">Houve manifestação de recurso?</label>
                         <select id="houve-recurso" onchange="mostrarRecurso()">
+                            <option value="">Selecione</option>
                             <option value="Não">Não</option>
                             <option value="Sim">Sim</option>
                         </select>
@@ -649,7 +769,7 @@
                     <div class="condicional" id="campos-recurso">
                         <div class="form-row">
                             <div class="form-group">
-                                <label>Quem recorreu?</label>
+                                <label for="quem-recorreu">Quem recorreu?</label>
                                 <select id="quem-recorreu">
                                     <option value="A Defesa">A Defesa</option>
                                     <option value="A Acusação">A Acusação</option>
@@ -657,17 +777,34 @@
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label>Fundamento do recurso:</label>
-                                <input type="text" id="fundamento-recurso" placeholder="Ex: art. 593, III, a do CPP" value="art. 593, III, &quot;a&quot; do CPP">
+                                <label for="fundamento-recurso">Fundamento do recurso</label>
+                                <input type="text" id="fundamento-recurso" placeholder="Ex: art. 593, III, a do CPP">
                             </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="alegacao-recurso">Alegação do recorrente</label>
+                            <textarea id="alegacao-recurso" placeholder="Ex: decisão manifestamente contrária à prova dos autos" rows="2"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="decisao-recurso">Decisão do juiz sobre o recurso (em branco, não entra na ata)</label>
+                            <textarea id="decisao-recurso" rows="4"></textarea>
+                            <button type="button" class="btn" onclick="usarDecisaoPadrao()">Usar texto padrão de recebimento</button>
                         </div>
                     </div>
                 </div>
 
-                <div class="section">
-                    <h3>Próxima Sessão</h3>
+                <div class="section" id="secao-9">
+                    <h2>Outras ocorrências</h2>
                     <div class="form-group">
-                        <label>Haverá próxima sessão?</label>
+                        <label for="outras-ocorrencias">Incidentes e outros fatos a constar da ata (opcional)</label>
+                        <textarea id="outras-ocorrencias" rows="2"></textarea>
+                    </div>
+                </div>
+
+                <div class="section" id="secao-10">
+                    <h2>Próxima sessão</h2>
+                    <div class="form-group">
+                        <label for="proxima-sessao">Haverá próxima sessão?</label>
                         <select id="proxima-sessao" onchange="mostrarProximaSessao()">
                             <option value="Não">Não</option>
                             <option value="Sim">Sim</option>
@@ -677,25 +814,406 @@
                     <div class="condicional" id="campos-proxima-sessao">
                         <div class="form-row">
                             <div class="form-group">
-                                <label>Data da próxima sessão:</label>
+                                <label for="data-proxima-sessao">Data da próxima sessão</label>
                                 <input type="date" id="data-proxima-sessao">
                             </div>
                             <div class="form-group">
-                                <label>Hora da próxima sessão:</label>
+                                <label for="hora-proxima-sessao">Hora da próxima sessão</label>
                                 <input type="time" id="hora-proxima-sessao">
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div style="text-align: center; padding: 30px;">
-                    <button type="button" class="btn btn-success" onclick="gerarAta()" style="font-size: 1.5em; padding: 20px 50px;">
-                        📄 GERAR ATA DO JÚRI
-                    </button>
+                <div class="barra-ata">
+                    <span id="resumo-pendencias" role="status"></span>
+                    <div class="acoes">
+                        <button type="button" class="btn btn-texto" id="btn-pendencias" onclick="verPendencias()">Ver o que falta</button>
+                        <button type="button" class="btn btn-primary" onclick="gerarAta()">Gerar ata</button>
+                    </div>
+                </div>
                 </div>
             </form>
         </div>
-    </div>
+    </main>
+
+    <footer class="rodape"><div class="largura">Desenvolvido por Murilo Feitosa</div></footer>
+
+    <dialog id="dialogo" aria-labelledby="dialogo-titulo">
+        <form method="dialog">
+            <h2 id="dialogo-titulo"></h2>
+            <p id="dialogo-texto"></p>
+            <div class="form-group" id="dialogo-grupo" hidden>
+                <label for="dialogo-campo" id="dialogo-rotulo"></label>
+                <input type="text" id="dialogo-campo" autocomplete="off">
+            </div>
+            <div class="acoes">
+                <button class="btn" id="dialogo-cancelar" value="" formnovalidate>Cancelar</button>
+                <button class="btn btn-primary" id="dialogo-ok" value="ok">Entendi</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script id="nucleo-sorteio">
+        // Regras do sorteio, sem acesso à página. Testadas em tests/sorteio.test.js.
+        const Juri = (function () {
+            const QUORUM = 15;        // CPP, art. 463
+            const VAGAS = 7;          // CPP, art. 447
+            const LIMITE_RECUSAS = 3; // CPP, art. 468
+            const MOTIVOS = ['Impedimento', 'Suspeição', 'Incompatibilidade', 'Foro íntimo'];
+
+            const MODOS = { fisica: 'urna física', eletronico: 'eletrônico' };
+
+            // Índice uniforme de 0 a n-1, com o gerador criptográfico do navegador.
+            // Descarta a sobra de 2^32 para não favorecer nenhum nome.
+            function indiceAleatorio(n) {
+                const limite = Math.floor(4294967296 / n) * n;
+                const buf = new Uint32Array(1);
+                do { crypto.getRandomValues(buf); } while (buf[0] >= limite);
+                return buf[0] % n;
+            }
+
+            const copiar = o => JSON.parse(JSON.stringify(o));
+
+            function anotar(s, tipo, jurado, detalhe) {
+                s.eventos.push({ hora: new Date().toISOString(), tipo, jurado: jurado || '', detalhe: detalhe || '' });
+            }
+
+            // reus: um nome por acusado. Cada um tem suas próprias recusas, mesmo com defensor comum.
+            // limiteMP: 3 por padrão. O juiz pode fixar outro número quando há vários réus.
+            // modo: 'fisica' (nome retirado da urna e registrado aqui) ou 'eletronico' (sorteado aqui).
+            function criar(presentes, reus, limiteMP, modo, eventosAnteriores) {
+                if (!MODOS[modo]) throw new Error('Escolha a forma do sorteio: urna física ou eletrônico.');
+                if (!reus.length) throw new Error('Informe os acusados antes do sorteio. Cada um tem direito a 3 recusas.');
+                const maximo = LIMITE_RECUSAS * reus.length;
+                if (!Number.isInteger(limiteMP) || limiteMP < LIMITE_RECUSAS || limiteMP > maximo) {
+                    throw new Error(`O limite de recusas do Ministério Público deve ficar entre ${LIMITE_RECUSAS} e ${maximo}.`);
+                }
+                if (presentes.length < QUORUM) {
+                    throw new Error(`Há ${presentes.length} jurados presentes. A sessão só pode ser instalada com pelo menos ${QUORUM} (CPP, art. 463).`);
+                }
+                const s = {
+                    modo, reus: [...reus], limiteMP, vez: 0,
+                    presentes: [...presentes], urna: [...presentes], conselho: [],
+                    recusadosDefesa: [], recusadosAcusacao: [], impedidos: [],
+                    sorteado: null, fase: 'sortear', desfazer: [],
+                    eventos: copiar(eventosAnteriores || [])
+                };
+                anotar(s, 'Início do sorteio', '', `Forma: ${MODOS[modo]}. ${presentes.length} jurados na urna: ${presentes.join('; ')}. Acusados: ${reus.join('; ')}. Recusas: ${LIMITE_RECUSAS} por acusado e ${limiteMP} do Ministério Público`);
+                return s;
+            }
+
+            function exigirFase(s, fase) {
+                if (s.fase !== fase) throw new Error('Esta decisão não cabe na etapa atual do sorteio.');
+            }
+
+            function sortear(s, sortearIndice) {
+                exigirFase(s, 'sortear');
+                if (s.modo !== 'eletronico') throw new Error('Este sorteio usa a urna física. Registre o nome retirado.');
+                const i = (sortearIndice || indiceAleatorio)(s.urna.length);
+                s.sorteado = s.urna.splice(i, 1)[0];
+                s.fase = 'impedimento';
+                s.desfazer = []; // Decisões anteriores ao novo sorteio ficam definitivas.
+                anotar(s, 'Jurado sorteado', s.sorteado);
+            }
+
+            // Registra o nome que o juiz retirou da urna física.
+            function registrarRetirado(s, nome) {
+                exigirFase(s, 'sortear');
+                if (s.modo !== 'fisica') throw new Error('Este sorteio é eletrônico. O nome não pode ser escolhido.');
+                const i = s.urna.indexOf(nome);
+                if (i < 0) throw new Error('Selecione o nome retirado da urna.');
+                s.desfazer = []; // Decisões sobre os jurados anteriores ficam definitivas.
+                guardar(s);      // Permite corrigir um nome selecionado por engano.
+                s.sorteado = s.urna.splice(i, 1)[0];
+                s.fase = 'impedimento';
+                anotar(s, 'Nome retirado da urna física', s.sorteado);
+            }
+
+            function guardar(s) {
+                const { desfazer, eventos, ...resto } = s;
+                s.desfazer.push(copiar(resto));
+            }
+
+            function encerrarJurado(s) {
+                s.sorteado = null;
+                if (s.conselho.length === VAGAS) {
+                    s.fase = 'formado';
+                    anotar(s, 'Conselho de Sentença formado', '', s.conselho.join('; '));
+                } else if (s.conselho.length + s.urna.length < VAGAS) {
+                    s.fase = 'insuficiente';
+                    anotar(s, 'Número insuficiente de jurados', '', 'Não é possível completar 7 jurados (CPP, arts. 469, § 1º, e 471)');
+                } else {
+                    s.fase = 'sortear';
+                }
+            }
+
+            function aceitar(s) {
+                s.conselho.push(s.sorteado);
+                anotar(s, 'Jurado aceito', s.sorteado, `${s.conselho.length}º membro do Conselho`);
+                encerrarJurado(s);
+            }
+
+            const recusasDoReu = (s, i) => s.recusadosDefesa.filter(r => r.reu === i).length;
+            const nomeDefesa = (s, i) => s.reus.length === 1 ? 'Defesa' : `Defesa de ${s.reus[i]}`;
+
+            // Passa à próxima parte que ainda pode recusar: a defesa de cada réu e depois o MP.
+            function avancar(s, reu) {
+                for (let i = reu; i < s.reus.length; i++) {
+                    if (recusasDoReu(s, i) < LIMITE_RECUSAS) { s.vez = i; s.fase = 'defesa'; return; }
+                    anotar(s, `${nomeDefesa(s, i)} sem recusas restantes`, s.sorteado);
+                }
+                if (s.recusadosAcusacao.length < s.limiteMP) { s.fase = 'acusacao'; return; }
+                anotar(s, 'Ministério Público sem recusas restantes', s.sorteado);
+                aceitar(s);
+            }
+
+            function semImpedimento(s) {
+                exigirFase(s, 'impedimento');
+                guardar(s);
+                anotar(s, 'Sem impedimento', s.sorteado);
+                avancar(s, 0);
+            }
+
+            function excluir(s, motivo) {
+                exigirFase(s, 'impedimento');
+                if (!MOTIVOS.includes(motivo)) throw new Error('Escolha o motivo da exclusão.');
+                guardar(s);
+                s.impedidos.push({ nome: s.sorteado, motivo });
+                anotar(s, 'Jurado excluído', s.sorteado, motivo);
+                encerrarJurado(s);
+            }
+
+            function manifestar(s, parte, decisao) {
+                exigirFase(s, parte);
+                if (decisao !== 'aceita' && decisao !== 'recusa') throw new Error('Decisão inválida.');
+                guardar(s);
+                const nome = parte === 'defesa' ? nomeDefesa(s, s.vez) : 'Ministério Público';
+                if (decisao === 'recusa') {
+                    if (parte === 'defesa') s.recusadosDefesa.push({ nome: s.sorteado, reu: s.vez });
+                    else s.recusadosAcusacao.push(s.sorteado);
+                    anotar(s, `Recusa imotivada: ${nome}`, s.sorteado);
+                    encerrarJurado(s);
+                } else {
+                    anotar(s, `Aceito: ${nome}`, s.sorteado);
+                    if (parte === 'defesa') avancar(s, s.vez + 1); else aceitar(s);
+                }
+            }
+
+            // Desfaz só o que se refere ao último jurado. O sorteio eletrônico em si nunca é desfeito.
+            // Na urna física, também corrige o nome selecionado por engano.
+            function desfazer(s) {
+                const anterior = s.desfazer.pop();
+                if (!anterior) throw new Error('Não há decisão a desfazer.');
+                const nome = s.sorteado;
+                Object.assign(s, anterior);
+                if (s.fase === 'sortear') anotar(s, 'Nome registrado por engano, retirada corrigida', nome);
+                else anotar(s, 'Última decisão desfeita', s.sorteado);
+            }
+
+            return { QUORUM, VAGAS, LIMITE_RECUSAS, MOTIVOS, recusasDoReu, nomeDefesa, indiceAleatorio, criar, sortear, registrarRetirado, semImpedimento, excluir, manifestar, desfazer };
+        })();
+    </script>
+
+    <script id="nucleo-ata">
+        // Texto da ata, sem acesso à página. Testado em tests/ata.test.js.
+        // Regra: a ata só afirma o que foi informado ou marcado no formulário.
+        const Ata = (function () {
+            // Atos que a ata só menciona se marcados. "lei" indica os previstos no CPP.
+            const ATOS = [
+                { id: 'ato-urna', nome: 'Verificação das cédulas na urna', lei: 'arts. 462 e 467' },
+                { id: 'ato-recolhimento', nome: 'Recolhimento das testemunhas em local separado', lei: 'art. 460' },
+                { id: 'ato-video', nome: 'Exibição do vídeo institucional do CNJ aos jurados' },
+                { id: 'ato-advertencia-jurados', nome: 'Advertência aos jurados sobre impedimentos e incomunicabilidade', lei: 'art. 466' },
+                { id: 'ato-compromisso', nome: 'Compromisso dos jurados', lei: 'art. 472' },
+                { id: 'ato-copias', nome: 'Entrega de cópias da pronúncia e do relatório aos jurados', lei: 'art. 472, parágrafo único' },
+                { id: 'ato-explicacao-pronuncia', nome: 'Explicação do juiz sobre a natureza da pronúncia (texto padrão)' },
+                { id: 'ato-entrevista', nome: 'Entrevista reservada do acusado com o defensor' },
+                { id: 'ato-silencio', nome: 'Informação sobre o direito ao silêncio' },
+                { id: 'ato-advertencia-debates', nome: 'Advertência às partes sobre os arts. 478 e 479 do CPP' },
+                { id: 'ato-quesitos', nome: 'Leitura e explicação dos quesitos', lei: 'art. 484' },
+                { id: 'ato-advertencia-votacao', nome: 'Advertência antes da votação', lei: 'art. 485, § 2º' },
+                { id: 'ato-cedulas', nome: 'Votação com cédulas e duas urnas', lei: 'arts. 486 e 487' }
+            ];
+            const semPonto = t => String(t).trim().replace(/[.\s]+$/, '');
+
+            // Lista o que falta informar. "ausentesSemJustificativa" define se a sanção é perguntada.
+            function pendencias(d, ausentesSemJustificativa) {
+                const falta = [];
+                const exige = (id, texto) => { if (!d[id]) falta.push(texto); };
+                exige('numero-sessao', 'o número da sessão');
+                exige('data-sessao', 'a data da sessão');
+                exige('hora-sessao', 'a hora da sessão');
+                exige('nome-juiz', 'o nome do juiz');
+                exige('nome-promotor', 'o nome do promotor');
+                exige('nome-defensor', 'o nome do defensor');
+                if (ausentesSemJustificativa.length) {
+                    exige('houve-sancao', 'se houve sanção aos jurados ausentes sem justificativa');
+                    if (d['houve-sancao'] === 'Sim') exige('sancao-ausentes', 'qual sanção foi aplicada aos ausentes');
+                }
+                if (d['suplentes'] === 'Sim') exige('nomes-suplentes', 'os nomes dos suplentes');
+                exige('houve-gravacao', 'se houve gravação audiovisual');
+                if (d['houve-gravacao'] === 'Sim') exige('sistema-gravacao', 'o sistema usado na gravação');
+                exige('ha-vitima', 'se a vítima foi ouvida');
+                if (d['ha-vitima'] === 'Sim') exige('nome-vitima', 'o nome da vítima');
+                exige('ha-testemunhas', 'se houve testemunhas ou informantes');
+                if (d['ha-testemunhas'] === 'Sim' && !['testemunhas-acusacao', 'informantes-acusacao', 'testemunhas-defesa', 'informantes-defesa'].some(id => d[id])) {
+                    falta.push('os nomes das testemunhas ou informantes');
+                }
+                exige('interrogatorio', 'como foi o interrogatório');
+                if (d['interrogatorio'] === 'Outra situação') exige('interrogatorio-descricao', 'a descrição do interrogatório');
+                exige('ha-diligencia', 'se houve pedido de diligência ou leitura de peças');
+                if (d['ha-diligencia'] === 'Sim') {
+                    exige('qual-diligencia', 'qual diligência foi requerida');
+                    exige('diligencia-deferida', 'se a diligência foi deferida');
+                    exige('fundamento-diligencia', 'os fundamentos da decisão sobre a diligência');
+                }
+                exige('hora-mp-inicio', 'o início da fala do MP');
+                exige('hora-mp-fim', 'o fim da fala do MP');
+                exige('pedido-mp', 'o pedido do MP');
+                exige('hora-defesa-inicio', 'o início da fala da defesa');
+                exige('hora-defesa-fim', 'o fim da fala da defesa');
+                exige('pedido-defesa', 'o pedido da defesa');
+                exige('houve-replica', 'se houve réplica');
+                if (d['houve-replica'] === 'Sim') {
+                    exige('hora-replica-inicio', 'o início da réplica');
+                    exige('hora-replica-fim', 'o fim da réplica');
+                    exige('teor-replica', 'o que o MP sustentou na réplica');
+                    exige('houve-treplica', 'se houve tréplica');
+                    if (d['houve-treplica'] === 'Sim') {
+                        exige('hora-treplica-inicio', 'o início da tréplica');
+                        exige('hora-treplica-fim', 'o fim da tréplica');
+                        exige('teor-treplica', 'o que a defesa sustentou na tréplica');
+                    }
+                }
+                exige('ha-esclarecimento', 'se os jurados pediram esclarecimentos');
+                if (d['ha-esclarecimento'] === 'Sim') exige('esclarecimento-jurados', 'o esclarecimento pedido e a resposta');
+                exige('ha-reclamacao-quesitos', 'se houve reclamação sobre os quesitos');
+                if (d['ha-reclamacao-quesitos'] === 'Sim') exige('reclamacao-quesitos', 'o teor da reclamação sobre os quesitos');
+                exige('local-votacao', 'onde ocorreu a votação');
+                exige('resultado-julgamento', 'o resultado do julgamento');
+                if (['Desclassificação', 'Outro'].includes(d['resultado-julgamento'])) exige('resultado-descricao', 'a descrição do resultado');
+                exige('houve-recurso', 'se houve recurso em plenário');
+                if (d['houve-recurso'] === 'Sim') {
+                    exige('fundamento-recurso', 'o fundamento do recurso');
+                    exige('alegacao-recurso', 'a alegação do recorrente');
+                }
+                if (d['proxima-sessao'] === 'Sim') {
+                    exige('data-proxima-sessao', 'a data da próxima sessão');
+                    exige('hora-proxima-sessao', 'a hora da próxima sessão');
+                }
+                return falta;
+            }
+
+            function hora(v) {
+                const [h, m] = v.split(':').map(Number);
+                return m ? `${h}h${String(m).padStart(2, '0')}min` : `${h}h`;
+            }
+            const data = v => v.split('-').reverse().join('/');
+
+            function montar(d, { presentes, semJustificativa, justificadas, sorteio, reus, registro }) {
+                const p = [];
+                const t = id => semPonto(d[id] || '');
+                const defensor = `${d['tipo-defensor']} ${d['nome-defensor']}${d['tipo-defensor'] === 'Advogado(a)' && d['oab'] ? ' - OAB/' + d['oab'] : ''}`;
+                const acusados = reus.join(', ');
+
+                p.push(`ATA DA ${d['numero-sessao']}ª SESSÃO DE JULGAMENTO DO TRIBUNAL DO JÚRI`);
+                p.push(`Aos ${data(d['data-sessao'])}, às ${hora(d['hora-sessao'])}, nesta cidade e Comarca de ${d['comarca']} (${d['unidade-judiciaria']}), Estado do Ceará, em plenário, presentes o MM. Juiz de Direito, ${d['nome-juiz']}, o representante do Ministério Público, ${d['nome-promotor']}, o ${defensor}, e os Senhores Jurados abaixo identificados, foram instalados os trabalhos para o julgamento dos autos de Ação Penal nº ${d['numero-processo']}, em que figura(m) como acusado(s) ${acusados}.`);
+
+                p.push(`Feita a chamada nominal dos jurados convocados, compareceram: ${presentes.join(', ')}.`);
+                if (justificadas.length) p.push(`Deixaram de comparecer, com justificativa, os jurados: ${justificadas.join(', ')}.`);
+                if (semJustificativa.length) {
+                    p.push(`Deixaram de comparecer, sem justificativa, os jurados: ${semJustificativa.join(', ')}. ${d['houve-sancao'] === 'Sim' ? `Sanção aplicada: ${t('sancao-ausentes')}.` : 'Não foi aplicada sanção.'}`);
+                }
+                if (t('jurados-dispensados')) p.push(`Foram dispensados, a requerimento, os jurados: ${t('jurados-dispensados')}.`);
+                if (t('fundamento-dispensa')) p.push(`Fundamento da dispensa: ${t('fundamento-dispensa')}.`);
+                if (d['suplentes'] === 'Sim') p.push(`Foram sorteados suplentes: ${t('nomes-suplentes')}.`);
+                if (d['ato-recolhimento']) p.push('O MM. Juiz Presidente determinou que as testemunhas fossem recolhidas a lugar onde umas não pudessem ouvir os depoimentos das outras.');
+                if (t('testemunhas-dispensadas')) p.push(`De comum acordo, as partes dispensaram a oitiva das testemunhas ${t('testemunhas-dispensadas')}, o que foi homologado pelo juízo.`);
+                p.push(d['houve-gravacao'] === 'Sim'
+                    ? `Os atos da instrução foram registrados em gravação audiovisual, pelo sistema ${t('sistema-gravacao')}.`
+                    : 'Não houve gravação audiovisual dos atos da instrução.');
+                if (d['ato-video']) p.push('Antes do sorteio dos jurados, em atenção ao art. 5º da Recomendação nº 55, de 08/10/2019, do CNJ, foi exibido o vídeo institucional elaborado por aquele órgão.');
+                if (d['ato-urna']) p.push('O MM. Juiz Presidente verificou que a urna continha as cédulas com os nomes dos jurados.');
+                if (d['ato-advertencia-jurados']) p.push('Antes do sorteio do Conselho de Sentença, o MM. Juiz advertiu os jurados quanto às hipóteses de impedimento, suspeição e incompatibilidade, bem como de que, uma vez sorteados, não poderiam comunicar-se entre si e com outrem, nem manifestar sua opinião sobre o processo, sob pena de exclusão do Conselho e multa de 1 (um) a 10 (dez) salários mínimos.');
+
+                p.push(`Realizado o sorteio, compuseram o Conselho de Sentença os seguintes jurados:\n${sorteio.conselho.map((j, i) => `${i + 1}. ${j}`).join('\n')}`);
+                const recusasDefesa = sorteio.reus.length === 1
+                    ? sorteio.recusadosDefesa.map(r => r.nome).join(', ')
+                    : sorteio.recusadosDefesa.map(r => `${r.nome} (defesa de ${sorteio.reus[r.reu]})`).join(', ');
+                p.push(`Foram recusados imotivadamente pela Defesa os seguintes jurados: ${recusasDefesa || 'nenhum'}.`);
+                p.push(`Foram recusados imotivadamente pelo Ministério Público os seguintes jurados: ${sorteio.recusadosAcusacao.join(', ') || 'nenhum'}.`);
+                if (sorteio.impedidos.length) p.push(`Foram excluídos do sorteio os seguintes jurados: ${sorteio.impedidos.map(j => `${j.nome} (${j.motivo.toLowerCase()})`).join(', ')}.`);
+                p.push(sorteio.modo === 'fisica'
+                    ? 'O sorteio foi feito com a retirada das cédulas da urna, e os nomes foram registrados em sistema informatizado.'
+                    : 'O sorteio foi feito por sistema eletrônico.');
+                if (registro) p.push(`Registro do sorteio: arquivo ${registro.arquivo}, código SHA-256 ${registro.codigo}.`);
+
+                if (d['ato-compromisso']) p.push('O MM. Juiz Presidente fez aos jurados a exortação do art. 472 do CPP e cada um, chamado nominalmente, respondeu: "Assim o prometo".');
+                if (d['ato-copias']) p.push('Os jurados receberam cópias da pronúncia e do relatório do processo, na forma do art. 472, parágrafo único, do CPP.');
+                if (d['ato-explicacao-pronuncia']) p.push('O MM. Juiz explicou aos jurados que a decisão de pronúncia representa mero juízo de admissibilidade da acusação, não constitui prejulgamento do caso nem deve ser considerada argumento de autoridade, e que o Conselho de Sentença é soberano para apreciar, em sigilo, as teses apresentadas.');
+
+                if (d['ha-vitima'] === 'Sim') p.push(`Na instrução plenária, foi ouvida a vítima ${t('nome-vitima')}.`);
+                if (d['ha-testemunhas'] === 'Sim') {
+                    for (const [parte, sufixo] of [['acusação', 'acusacao'], ['defesa', 'defesa']]) {
+                        if (t(`testemunhas-${sufixo}`)) p.push(`Foram inquiridas, sob compromisso de dizer a verdade, as testemunhas arroladas pela ${parte}: ${t(`testemunhas-${sufixo}`)}.`);
+                        if (t(`informantes-${sufixo}`)) p.push(`Foram ouvidos, sem compromisso, os informantes arrolados pela ${parte}: ${t(`informantes-${sufixo}`)}.`);
+                    }
+                }
+                p.push(d['ha-diligencia'] === 'Sim'
+                    ? `Foi requerida diligência probatória ou leitura de peças? Sim. Qual? ${t('qual-diligencia')}. Foi deferida? ${d['diligencia-deferida']}. Por quais fundamentos? ${t('fundamento-diligencia')}.`
+                    : 'Foi requerida diligência probatória ou leitura de peças? Não.');
+
+                const ausente = d['interrogatorio'] === 'Acusado ausente';
+                if (!ausente && d['ato-entrevista']) p.push('Foi garantida a entrevista reservada do(s) acusado(s) com a defesa.');
+                if (!ausente && d['ato-silencio']) p.push('Antes do interrogatório, foi informado o direito de permanecer calado e de não responder às perguntas formuladas. O MM. Juiz explicou aos jurados que o silêncio não importa em confissão nem pode ser interpretado em prejuízo da defesa.');
+                p.push({
+                    'Respondeu às perguntas': 'Interrogado(s), o(s) acusado(s) respondeu(ram) às perguntas.',
+                    'Respondeu em parte': 'Interrogado(s), o(s) acusado(s) respondeu(ram) apenas a parte das perguntas.',
+                    'Ficou em silêncio': 'O(s) acusado(s) exerceu(ram) o direito de permanecer em silêncio.',
+                    'Acusado ausente': 'O interrogatório não foi realizado, pela ausência do(s) acusado(s).'
+                }[d['interrogatorio']] || `Quanto ao interrogatório: ${t('interrogatorio-descricao')}.`);
+
+                if (d['ato-advertencia-debates']) p.push('Antes dos debates, o MM. Juiz advertiu as partes das proibições dos arts. 478 e 479 do Código de Processo Penal.');
+                p.push(`O Ministério Público fez uso da palavra das ${hora(d['hora-mp-inicio'])} às ${hora(d['hora-mp-fim'])} e requereu: ${t('pedido-mp')}.`);
+                p.push(`A Defesa fez uso da palavra das ${hora(d['hora-defesa-inicio'])} às ${hora(d['hora-defesa-fim'])} e requereu: ${t('pedido-defesa')}.`);
+                if (d['houve-replica'] === 'Sim') {
+                    p.push(`Houve réplica do Ministério Público, das ${hora(d['hora-replica-inicio'])} às ${hora(d['hora-replica-fim'])}, que sustentou: ${t('teor-replica')}.`);
+                    p.push(d['houve-treplica'] === 'Sim'
+                        ? `Houve tréplica da Defesa, das ${hora(d['hora-treplica-inicio'])} às ${hora(d['hora-treplica-fim'])}, que sustentou: ${t('teor-treplica')}.`
+                        : 'Não houve tréplica.');
+                } else {
+                    p.push('Não houve réplica.');
+                }
+                p.push(d['ha-esclarecimento'] === 'Sim'
+                    ? `Encerrados os debates, os jurados pediram o seguinte esclarecimento: ${t('esclarecimento-jurados')}.`
+                    : 'Encerrados os debates e consultados pelo MM. Juiz, os jurados informaram que estavam habilitados a julgar e que não necessitavam de outros esclarecimentos.');
+
+                if (d['ato-quesitos']) p.push('Os quesitos foram lidos e explicados em plenário.');
+                p.push(d['ha-reclamacao-quesitos'] === 'Sim'
+                    ? `Sobre os quesitos, houve o seguinte requerimento ou reclamação: ${t('reclamacao-quesitos')}.`
+                    : 'Nenhuma das partes fez requerimento ou reclamação sobre os quesitos.');
+                p.push(d['local-votacao'] === 'Sala especial'
+                    ? 'A votação ocorreu em sala especial.'
+                    : 'O público foi retirado do plenário, onde ocorreu a votação.');
+                if (d['ato-advertencia-votacao']) p.push('Antes da votação, foi feita a advertência do art. 485, § 2º, do Código de Processo Penal.');
+                if (d['ato-cedulas']) p.push('Na votação, foram usadas cédulas de papel opaco e facilmente dobráveis, com as palavras "sim" e "não", e duas urnas, uma para os votos e outra para as cédulas não utilizadas.');
+
+                const r = d['resultado-julgamento'];
+                p.push(`Encerrada a votação, o MM. Juiz leu em plenário a ${r === 'Condenação' ? 'SENTENÇA CONDENATÓRIA' : r === 'Absolvição' ? 'SENTENÇA ABSOLUTÓRIA' : `SENTENÇA, com o seguinte resultado: ${r === 'Desclassificação' ? 'desclassificação, ' : ''}${t('resultado-descricao')}`}.`);
+                if (d['houve-recurso'] === 'Sim') {
+                    p.push(`${d['quem-recorreu']} ${d['quem-recorreu'] === 'Ambas as partes' ? 'manifestaram' : 'manifestou'}, em plenário, a intenção de recorrer da decisão, nos termos do ${t('fundamento-recurso')}, com a seguinte alegação: ${t('alegacao-recurso')}.`);
+                    if (d['decisao-recurso']) p.push(`Decisão: "${d['decisao-recurso']}"`);
+                }
+                if (t('outras-ocorrencias')) p.push(`Outras ocorrências: ${t('outras-ocorrencias')}.`);
+                if (d['proxima-sessao'] === 'Sim') p.push(`Os jurados foram lembrados da convocação para a sessão do dia ${data(d['data-proxima-sessao'])}, às ${hora(d['hora-proxima-sessao'])}.`);
+                p.push(`O MM. Juiz de Direito deu por encerrada a sessão. Do que, para constar, eu, ${d['nome-digitador']}, ${d['cargo-digitador']}, lavrei a presente ata.`);
+                return p.join('\n\n');
+            }
+
+            return { ATOS, pendencias, montar };
+        })();
+    </script>
 
     <script>
         // Lista de jurados (será preenchida pelo usuário)
@@ -703,55 +1221,114 @@
         let presentes = [];
         let ausentes = [];
         let justificadas = [];
-        let conselho = [];
-        let recusadosDefesa = [];
-        let recusadosAcusacao = [];
-        let impedidos = [];
+        let sorteio = null; // Estado do sorteio (ver Juri, acima)
 
         // Inicializar quando a página carregar
         document.addEventListener('DOMContentLoaded', function() {
-            // Garante que o texto da sentença inicial esteja correto ao carregar a página
-            atualizarTextoSentenca(); 
+            mostrarAtos();
+            restaurarSessao();
+            atualizarCondicionais();
+            document.addEventListener('change', atualizarCondicionais);
+            document.getElementById('config-sorteio').open = !sorteio;
+            renderizarSorteio();
+            atualizarResumo();
+            document.querySelector('[role="tablist"]').addEventListener('keydown', navegarAbas);
+            document.addEventListener('input', salvarSessao);
+            document.addEventListener('change', salvarSessao);
+            window.addEventListener('storage', e => {
+                if (e.key === CHAVE) avisar('Esta sessão foi alterada em outra aba. Feche uma delas e recarregue a página para não perder dados.');
+            });
         });
 
-        // Função para abrir abas
         function abrirAba(aba) {
-            // Esconder todas as abas
-            const abas = document.querySelectorAll('.tab-content');
-            abas.forEach(a => a.classList.remove('active'));
-            
-            const botoes = document.querySelectorAll('.tab');
-            botoes.forEach(b => b.classList.remove('active'));
-            
-            // Mostrar aba selecionada e ativar o botão
-            document.getElementById(aba).classList.add('active');
-            // 'event.target' se refere ao botão que foi clicado
-            event.target.classList.add('active'); 
+            document.querySelectorAll('.tab-content').forEach(a => a.classList.toggle('active', a.id === aba));
+            document.querySelectorAll('.tab').forEach(b => {
+                const ativa = b.id === 'tab-' + aba;
+                b.classList.toggle('active', ativa);
+                b.setAttribute('aria-selected', ativa);
+                b.tabIndex = ativa ? 0 : -1;
+            });
+            window.scrollTo(0, 0);
         }
+
+        // Setas trocam de aba, como o leitor de tela espera.
+        function navegarAbas(e) {
+            const passo = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+            if (!passo) return;
+            const abas = [...document.querySelectorAll('.tab')];
+            const proxima = abas[(abas.indexOf(e.target) + passo + abas.length) % abas.length];
+            abrirAba(proxima.id.slice(4));
+            proxima.focus();
+        }
+
+        // Janela única para mensagens e perguntas. Devolve null se cancelada;
+        // senão, o texto digitado (com "campo") ou true.
+        function perguntar({ titulo, texto, ok = 'Continuar', campo = '', soAviso = false }) {
+            const dlg = document.getElementById('dialogo');
+            const entrada = document.getElementById('dialogo-campo');
+            document.getElementById('dialogo-titulo').textContent = titulo;
+            document.getElementById('dialogo-texto').textContent = texto;
+            document.getElementById('dialogo-ok').textContent = ok;
+            document.getElementById('dialogo-cancelar').hidden = soAviso;
+            document.getElementById('dialogo-grupo').hidden = !campo;
+            document.getElementById('dialogo-rotulo').textContent = campo;
+            entrada.value = '';
+            entrada.required = Boolean(campo);
+            dlg.returnValue = '';
+            if (!dlg.open) dlg.showModal();
+            (campo ? entrada : document.getElementById(soAviso ? 'dialogo-ok' : 'dialogo-cancelar')).focus({ preventScroll: true });
+            dlg.scrollTop = 0;
+            return new Promise(resolve => {
+                dlg.onclose = () => resolve(dlg.returnValue !== 'ok' ? null : campo ? entrada.value.trim() : true);
+            });
+        }
+
+        const mensagem = (titulo, texto) => perguntar({ titulo, texto, ok: 'Entendi', soAviso: true });
 
         // Carregar jurados digitados pelo usuário
         function carregarJurados() {
             const listaInput = document.getElementById('lista-jurados-input').value.trim();
             if (!listaInput) {
-                alert('Por favor, digite os nomes dos jurados convocados.');
+                mensagem('Lista vazia', 'Digite os nomes dos jurados convocados, um por linha.');
                 return;
             }
             
-            jurados = listaInput.split('\n').filter(nome => nome.trim() !== '');
+            if (sorteioBloqueiaLista()) return;
+
+            const nomes = listaInput.split('\n').map(nome => nome.trim()).filter(nome => nome !== '');
+            const chave = nome => nome.toLocaleLowerCase('pt-BR').replace(/\s+/g, ' ');
+            const repetidos = nomes.filter((nome, i) => nomes.findIndex(n => chave(n) === chave(nome)) !== i);
+            if (repetidos.length > 0) {
+                mensagem('Nomes repetidos', `${repetidos.join(', ')}\n\nRemova a repetição ou, se forem homônimos, acrescente algo que os diferencie.`);
+                return;
+            }
+
+            jurados = nomes;
+            presentes = [];
+            ausentes = [];
+            justificadas = [];
             criarListaJurados();
-            alert(`Foram carregados ${jurados.length} jurados na lista.`);
+            salvarSessao();
+        }
+
+        // Depois de iniciado o sorteio, a lista e a presença não mudam.
+        function sorteioBloqueiaLista() {
+            if (!sorteio) return false;
+            mensagem('Sorteio já iniciado', 'A lista e a presença não podem mais ser alteradas.\n\nPara outra sessão, baixe a ata e o registro e use "Apagar dados da sessão".');
+            return true;
         }
 
         // Criar lista de jurados
         function criarListaJurados() {
             const container = document.getElementById('lista-jurados-container');
             container.innerHTML = '';
+            document.getElementById('area-presenca').hidden = jurados.length === 0;
             
             jurados.forEach((jurado, index) => {
                 const item = document.createElement('div');
                 item.className = 'jurado-item';
                 item.innerHTML = `
-                    <div class="jurado-name">${jurado}</div>
+                    <div class="jurado-name">${esc(jurado)}</div>
                     <div class="checkbox-group">
                         <div class="checkbox-item">
                             <input type="checkbox" id="presente-${index}" onchange="atualizarCheckboxes(${index}, 'presente')">
@@ -759,7 +1336,7 @@
                         </div>
                         <div class="checkbox-item">
                             <input type="checkbox" id="justificada-${index}" onchange="atualizarCheckboxes(${index}, 'justificada')">
-                            <label for="justificada-${index}">Ausência Justificada</label>
+                            <label for="justificada-${index}">Falta justificada</label>
                         </div>
                     </div>
                 `;
@@ -773,17 +1350,15 @@
             const div = document.createElement('div');
             div.className = 'dynamic-field-container';
             div.innerHTML = `
-                <input type="text" class="nome-acusado" placeholder="Nome completo do réu">
-                <button type="button" class="btn-remove-field" onclick="this.parentElement.remove()">Remover</button>
+                <input type="text" class="nome-acusado" aria-label="Nome do acusado" placeholder="Nome completo do réu">
+                <button type="button" class="btn btn-danger" onclick="this.parentElement.remove(); salvarSessao()">Remover</button>
             `;
             container.appendChild(div);
         }
 
         // Obter lista de réus
         function obterAcusados() {
-            const inputs = document.querySelectorAll('.nome-acusado');
-            const nomes = Array.from(inputs).map(input => input.value.trim()).filter(nome => nome !== '');
-            return nomes.length > 0 ? nomes.join(', ') : '________';
+            return Array.from(document.querySelectorAll('.nome-acusado')).map(input => input.value.trim()).filter(nome => nome !== '');
         }
 
         // Atualizar checkboxes (só um pode estar marcado por jurado)
@@ -802,7 +1377,7 @@
         // Marcar todos como presentes
         function marcarTodos() {
             if (jurados.length === 0) {
-                alert('Primeiro carregue a lista de jurados.');
+                mensagem('Lista não carregada', 'Primeiro carregue a lista de jurados.');
                 return;
             }
             
@@ -810,12 +1385,13 @@
                 document.getElementById(`presente-${index}`).checked = true;
                 document.getElementById(`justificada-${index}`).checked = false;
             });
+            salvarSessao();
         }
 
         // Limpar todas as seleções
         function limparTodos() {
             if (jurados.length === 0) {
-                alert('Primeiro carregue a lista de jurados.');
+                mensagem('Lista não carregada', 'Primeiro carregue a lista de jurados.');
                 return;
             }
             
@@ -823,12 +1399,14 @@
                 document.getElementById(`presente-${index}`).checked = false;
                 document.getElementById(`justificada-${index}`).checked = false;
             });
+            salvarSessao();
         }
 
         // Registrar presença
         function registrarPresenca() {
+            if (sorteioBloqueiaLista()) return;
             if (jurados.length === 0) {
-                alert('Primeiro carregue a lista de jurados.');
+                mensagem('Lista não carregada', 'Primeiro carregue a lista de jurados.');
                 return;
             }
             
@@ -850,96 +1428,227 @@
                 }
             });
             
-            alert(`✅ Presença registrada!\n\n📋 Presentes: ${presentes.length}\n❌ Ausentes: ${ausentes.length}\n📝 Justificadas: ${justificadas.length}`);
+            if (presentes.length < Juri.QUORUM) {
+                mensagem('Presença registrada, sem quórum', `Há ${presentes.length} jurados presentes. A sessão só pode ser instalada com pelo menos ${Juri.QUORUM} (CPP, art. 463).`);
+            }
+            salvarSessao();
         }
 
-        // Iniciar sorteio
-        function iniciarSorteio() {
+        // ---------- Sorteio na tela ----------
+        const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        // Compara as marcações da tela com a última presença registrada.
+        function presencaDesatualizada() {
+            const marcado = (tipo, i) => document.getElementById(`${tipo}-${i}`).checked;
+            const lista = tipo => jurados.filter((_, i) => marcado(tipo, i)).join('\n');
+            return lista('presente') !== presentes.join('\n') || lista('justificada') !== justificadas.join('\n');
+        }
+
+        async function iniciarSorteio() {
             if (presentes.length === 0) {
-                alert('⚠️ Primeiro registre a presença dos jurados na aba anterior!');
+                mensagem('Presença não registrada', 'Registre a presença dos jurados na etapa anterior.');
                 return;
             }
-            
-            if (presentes.length < 7) {
-                alert('⚠️ Não há jurados suficientes para formar o conselho (mínimo 7)!');
+            if (!sorteio && presencaDesatualizada()) {
+                mensagem('Presença alterada', 'Há marcações feitas depois do último registro. Registre a presença de novo antes de iniciar.');
                 return;
             }
-            
-            // Resetar listas
-            conselho = [];
-            recusadosDefesa = [];
-            recusadosAcusacao = [];
-            impedidos = [];
-            
-            let recusasDefesa = 3;
-            let recusasAcusacao = 3;
-            let listaPresentes = [...presentes]; // Copia a lista de presentes para não modificar a original
-            
-            // Sorteio automático
-            while (conselho.length < 7 && listaPresentes.length > 0) {
-                const indiceAleatorio = Math.floor(Math.random() * listaPresentes.length);
-                const juradoSorteado = listaPresentes[indiceAleatorio];
-                
-                const aceitar = confirm(`🎲 Jurado sorteado: ${juradoSorteado}\n\n✅ Clique OK para ACEITAR no conselho\n❌ Clique CANCELAR para RECUSAR`);
-                
-                if (aceitar) {
-                    conselho.push(juradoSorteado);
-                } else {
-                    const tipoRecusa = prompt(`❌ Recusa do jurado: ${juradoSorteado}\n\nDigite:\n1 - Recusa pela DEFESA\n2 - Recusa pela ACUSAÇÃO\n3 - Impedimento (Foro Íntimo)`);
-                    
-                    if (tipoRecusa === '1') {
-                        if (recusasDefesa > 0) {
-                            recusadosDefesa.push(juradoSorteado);
-                            recusasDefesa--;
-                        } else {
-                            alert('⚠️ Limite de recusas pela Defesa atingido! Jurado será aceito automaticamente.');
-                            conselho.push(juradoSorteado);
-                        }
-                    } else if (tipoRecusa === '2') {
-                        if (recusasAcusacao > 0) {
-                            recusadosAcusacao.push(juradoSorteado);
-                            recusasAcusacao--;
-                        } else {
-                            alert('⚠️ Limite de recusas pela Acusação atingido! Jurado será aceito automaticamente.');
-                            conselho.push(juradoSorteado);
-                        }
-                    } else if (tipoRecusa === '3') {
-                        impedidos.push(juradoSorteado);
-                    } else {
-                        alert('⚠️ Opção inválida! Jurado será aceito automaticamente.');
-                        conselho.push(juradoSorteado);
-                    }
-                }
-                
-                listaPresentes.splice(indiceAleatorio, 1); // Remove o jurado sorteado da lista de disponíveis
+            let anteriores = [];
+            if (sorteio) {
+                const motivo = await perguntar({ titulo: 'Reiniciar o sorteio?', texto: 'O Conselho atual será descartado. O histórico é mantido no registro.', campo: 'Motivo do reinício', ok: 'Reiniciar sorteio' });
+                if (!motivo) return;
+                anteriores = [...sorteio.eventos, { hora: new Date().toISOString(), tipo: 'Sorteio reiniciado', jurado: '', detalhe: motivo }];
             }
-            
-            atualizarListasResultado();
-            
-            if (conselho.length === 7) {
-                alert('🎉 Conselho de Sentença formado com sucesso!\n\n👥 7 jurados sorteados e aceitos.');
-            } else {
-                alert('⚠️ Não foi possível formar o conselho completo devido ao número insuficiente de jurados.');
+            try {
+                sorteio = Juri.criar(presentes, obterAcusados(), Number(document.getElementById('limite-mp').value), document.getElementById('modo-sorteio').value, anteriores);
+            } catch (e) {
+                mensagem('Não foi possível continuar', e.message);
+                return;
+            }
+            document.getElementById('config-sorteio').open = false;
+            renderizarSorteio();
+            salvarSessao();
+        }
+
+        // Executa uma ação do sorteio, mostra o resultado e salva.
+        function agir(acao, ...args) {
+            try {
+                Juri[acao](sorteio, ...args);
+            } catch (e) {
+                mensagem('Não foi possível continuar', e.message);
+            }
+            renderizarSorteio();
+            salvarSessao();
+        }
+
+        function renderizarSorteio() {
+            const s = sorteio;
+            document.getElementById('area-sorteio').hidden = !s;
+            document.getElementById('btn-iniciar-sorteio').textContent = s ? 'Reiniciar sorteio' : 'Iniciar sorteio';
+            document.getElementById('config-titulo').textContent = s ? 'Configuração e reinício do sorteio' : 'Preparação do sorteio';
+            document.querySelectorAll('#lista-jurados-container input').forEach(el => { el.disabled = Boolean(s); });
+            if (!s) return;
+
+            const recusas = n => n === 1 ? 'resta 1 recusa' : `restam ${n} recusas`;
+            const decisao = (parte, nome) => `
+                <div class="decisao">
+                    <button class="btn btn-primary" onclick="agir('manifestar', '${parte}', 'aceita')">${nome} aceita</button>
+                    <button class="btn btn-recusa" onclick="agir('manifestar', '${parte}', 'recusa')">${nome} recusa</button>
+                </div>`;
+            const partes = {
+                sortear: `<p class="pergunta">${s.conselho.length} de ${Juri.VAGAS} jurados definidos. ${s.urna.length} nomes na urna.</p>
+                    ${s.modo === 'eletronico'
+                        ? `<button class="btn btn-primary" onclick="agir('sortear')">Sortear próximo jurado</button>`
+                        : `<div class="escolha">
+                            <select id="nome-retirado" aria-label="Nome retirado da urna">
+                                <option value="">Nome retirado da urna</option>
+                                ${[...s.urna].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })).map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')}
+                            </select>
+                            <button class="btn btn-primary" onclick="agir('registrarRetirado', document.getElementById('nome-retirado').value)">Registrar nome</button>
+                        </div>`}`,
+                impedimento: `<p class="pergunta">Há impedimento, suspeição ou incompatibilidade?</p>
+                    <button class="btn btn-primary" onclick="agir('semImpedimento')">Não há</button>
+                    <div class="escolha">
+                        <select id="motivo-exclusao" aria-label="Motivo da exclusão">
+                            <option value="">Motivo da exclusão</option>
+                            ${Juri.MOTIVOS.map(m => `<option>${m}</option>`).join('')}
+                        </select>
+                        <button class="btn btn-danger" onclick="agir('excluir', document.getElementById('motivo-exclusao').value)">Excluir jurado</button>
+                    </div>`,
+                defesa: `<p class="pergunta"><strong>${esc(Juri.nomeDefesa(s, s.vez))}</strong>: ${recusas(Juri.LIMITE_RECUSAS - Juri.recusasDoReu(s, s.vez))}</p>${decisao('defesa', 'Defesa')}`,
+                acusacao: `<p class="pergunta"><strong>Ministério Público</strong>: ${recusas(s.limiteMP - s.recusadosAcusacao.length)}</p>${decisao('acusacao', 'MP')}`,
+                formado: `<div class="sorteado">Conselho formado</div>
+                    <p class="pergunta">Os ${Juri.VAGAS} jurados estão definidos. Baixe o registro e siga para a ata.</p>
+                    <button class="btn btn-primary" onclick="abrirAba('ata')">Ir para a ata</button>`,
+                insuficiente: `<div class="sorteado">Jurados insuficientes</div>
+                    <p>Não é possível completar o Conselho. O julgamento deve ser adiado, com sorteio de suplentes (CPP, arts. 471 e 464).${s.reus.length > 1 ? ' Se a causa foram as recusas, o juiz pode separar os julgamentos (art. 469, § 1º).' : ''}</p>`
+            };
+            const passos = [['impedimento', 'Impedimento'], ...s.reus.map((_, i) => ['defesa', Juri.nomeDefesa(s, i), i]), ['acusacao', 'Ministério Público']];
+            const ordem = s.sorteado ? `<ol class="ordem" aria-label="Ordem das manifestações">${passos.map(([fase, nome, reu]) =>
+                `<li${s.fase === fase && (reu === undefined || reu === s.vez) ? ' aria-current="step"' : ''}>${esc(nome)}</li>`).join('')}</ol>` : '';
+            document.getElementById('painel-sorteio').innerHTML = ordem
+                + (s.sorteado ? `<div class="sorteado">${esc(s.sorteado)}</div>` : '')
+                + partes[s.fase]
+                + (s.desfazer.length ? `<button class="btn btn-texto" onclick="agir('desfazer')">${s.modo === 'fisica' && s.desfazer.length === 1 ? 'Corrigir nome retirado' : 'Desfazer última decisão'}</button>` : '');
+
+            document.getElementById('conselho-lista').innerHTML = Array.from({ length: Juri.VAGAS }, (_, i) =>
+                `<li class="${s.conselho[i] ? 'ocupada' : ''}"><b>${i + 1}</b><span>${s.conselho[i] ? esc(s.conselho[i]) : 'A definir'}</span></li>`).join('');
+            const mostrar = (id, itens) => {
+                document.getElementById(id).innerHTML = itens.length
+                    ? itens.map(t => `<div class="lista-item">${esc(t)}</div>`).join('')
+                    : '<p class="vazio">Nenhum</p>';
+            };
+            mostrar('recusados-defesa', s.recusadosDefesa.map(j => s.reus.length === 1 ? j.nome : `${j.nome} (${Juri.nomeDefesa(s, j.reu)})`));
+            mostrar('recusados-acusacao', s.recusadosAcusacao);
+            mostrar('impedidos-lista', s.impedidos.map(j => `${j.nome} (${j.motivo})`));
+        }
+
+        // Resumo no topo, nas etapas, na contagem de presença e na barra da ata.
+        function atualizarResumo() {
+            const por = (id, t) => { const el = document.getElementById(id); if (el.textContent !== t) el.textContent = t; };
+            const v = id => document.getElementById(id).value.trim();
+            const unidade = [v('unidade-judiciaria'), v('comarca')].filter(Boolean).join(' de ');
+            por('topo-sessao', [unidade || 'Estado do Ceará', v('numero-processo')].filter(Boolean).join(' | '));
+
+            const marcados = document.querySelectorAll('input[id^="presente-"]:checked').length;
+            const faltam = Juri.QUORUM - marcados;
+            const mudou = !sorteio && jurados.length > 0 && presencaDesatualizada();
+            document.getElementById('contagem').innerHTML = `<span><strong>${marcados}</strong> de ${jurados.length} presentes</span>`
+                + (faltam > 0 ? `<span class="falta">Faltam ${faltam} para o mínimo de ${Juri.QUORUM}</span>` : `<span>Quórum de ${Juri.QUORUM} atingido</span>`)
+                + (mudou && marcados ? '<span>Marcações ainda não registradas</span>' : '');
+            por('estado-presenca', !presentes.length || mudou ? 'A registrar' : `${presentes.length} presentes`);
+            por('estado-sorteio', !sorteio ? 'Não iniciado' : sorteio.fase === 'formado' ? 'Concluído'
+                : sorteio.fase === 'insuficiente' ? 'Insuficiente' : `${sorteio.conselho.length} de ${Juri.VAGAS} definidos`);
+
+            const n = pendenciasDaAta(lerCampos()).length;
+            por('estado-ata', n ? `${n} ${n === 1 ? 'pendência' : 'pendências'}` : 'Pronta');
+            por('resumo-pendencias', n ? `${n === 1 ? 'Falta 1 informação' : `Faltam ${n} informações`}` : 'Tudo informado. Revise e gere a ata.');
+            document.getElementById('btn-pendencias').hidden = n === 0;
+        }
+
+        function baixarTexto(texto, nomeArquivo) {
+            const url = URL.createObjectURL(new Blob([texto], { type: 'text/plain;charset=utf-8' }));
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = nomeArquivo;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        // O arquivo é sempre idêntico para o mesmo sorteio, para o código citado na ata conferir.
+        function montarRegistro() {
+            const processo = document.getElementById('numero-processo').value.trim();
+            const linhas = sorteio.eventos.map((e, i) =>
+                `${i + 1}. ${new Date(e.hora).toLocaleString('pt-BR')} | ${[e.tipo, e.jurado, e.detalhe].filter(Boolean).join(' | ')}`);
+            return {
+                texto: `REGISTRO DO SORTEIO\nProcesso: ${processo || 'não informado'}\n\n${linhas.join('\n')}\n`,
+                arquivo: `REGISTRO_SORTEIO_${processo || 'sem_numero'}.txt`
+            };
+        }
+
+        async function sha256(texto) {
+            if (!crypto.subtle) return ''; // Página aberta por http: sem código.
+            const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto));
+            return Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function baixarRegistro() {
+            if (!sorteio) return;
+            const { texto, arquivo } = montarRegistro();
+            baixarTexto(texto, arquivo);
+        }
+
+        // ---------- Salvamento neste navegador ----------
+        const CHAVE = 'sorteia_jurado_sessao_v3';
+        let apagando = false;
+
+        function avisar(texto) {
+            const el = document.getElementById('aviso-sessao');
+            el.textContent = texto;
+            el.style.display = 'block';
+        }
+
+        function salvarSessao() {
+            if (apagando) return;
+            atualizarResumo();
+            const campos = {};
+            document.querySelectorAll('input[id], select[id], textarea[id]').forEach(el => {
+                if (['motivo-exclusao', 'nome-retirado', 'dialogo-campo'].includes(el.id)) return;
+                campos[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+            });
+            const acusados = Array.from(document.querySelectorAll('.nome-acusado')).map(i => i.value);
+            try {
+                localStorage.setItem(CHAVE, JSON.stringify({ campos, acusados, jurados, presentes, ausentes, justificadas, sorteio }));
+            } catch (e) {
+                avisar('Este navegador não está salvando a sessão. Não feche nem recarregue a página antes de baixar a ata e o registro.');
             }
         }
 
-        // Atualizar listas de resultado
-        function atualizarListasResultado() {
-            document.getElementById('conselho-lista').innerHTML = conselho.map((j, i) => 
-                `<div class="lista-item">${i + 1}. ${j}</div>`
-            ).join('');
-            
-            document.getElementById('recusados-defesa').innerHTML = recusadosDefesa.length > 0 
-                ? recusadosDefesa.map(j => `<div class="lista-item">${j}</div>`).join('')
-                : '<div style="color: #6c757d; font-style: italic;">Nenhum jurado recusado</div>';
-                
-            document.getElementById('recusados-acusacao').innerHTML = recusadosAcusacao.length > 0 
-                ? recusadosAcusacao.map(j => `<div class="lista-item">${j}</div>`).join('')
-                : '<div style="color: #6c757d; font-style: italic;">Nenhum jurado recusado</div>';
-                
-            document.getElementById('impedidos-lista').innerHTML = impedidos.length > 0 
-                ? impedidos.map(j => `<div class="lista-item">${j}</div>`).join('')
-                : '<div style="color: #6c757d; font-style: italic;">Nenhum jurado impedido</div>';
+        function restaurarSessao() {
+            let d = null;
+            try { d = JSON.parse(localStorage.getItem(CHAVE)); } catch (e) { /* sem sessão legível */ }
+            if (!d) return;
+            jurados = d.jurados; presentes = d.presentes; ausentes = d.ausentes; justificadas = d.justificadas; sorteio = d.sorteio;
+            criarListaJurados();
+            d.acusados.slice(1).forEach(adicionarAcusado);
+            document.querySelectorAll('.nome-acusado').forEach((el, i) => { el.value = d.acusados[i] || ''; });
+            Object.entries(d.campos).forEach(([id, valor]) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (el.type === 'checkbox') el.checked = valor; else el.value = valor;
+            });
+            [mostrarOAB, mostrarSuplentes, mostrarVitima, mostrarTestemunhas, mostrarDiligencia, mostrarQuesitos, mostrarReplica, mostrarRecurso, mostrarProximaSessao].forEach(f => f());
+            avisar('Sessão anterior recuperada deste navegador. Para começar outra, use "Apagar dados da sessão".');
+        }
+
+        async function apagarSessao() {
+            if (!await perguntar({ titulo: 'Apagar os dados da sessão?', texto: 'Baixe antes a ata e o registro do sorteio. Não é possível desfazer.', ok: 'Apagar dados' })) return;
+            apagando = true;
+            try { localStorage.removeItem(CHAVE); } catch (e) { /* nada salvo */ }
+            document.getElementById('form-ata').reset();
+            location.reload();
         }
 
         // Funções para mostrar/ocultar campos condicionais
@@ -973,6 +1682,17 @@
             campo.classList.toggle('ativo', valor === 'Sim');
         }
 
+        function mostrarQuesitos() {
+            const campo = document.getElementById('campos-quesitos');
+            const valor = document.getElementById('ha-reclamacao-quesitos').value;
+            campo.classList.toggle('ativo', valor === 'Sim');
+        }
+
+        function usarDecisaoPadrao() {
+            document.getElementById('decisao-recurso').value = 'Recebo o recurso interposto uma vez que estão presentes os pressupostos de admissibilidade. Após a degravação dos registros de áudios desta sessão de julgamento, dê-se vista à parte recorrente para apresentação das razões recursais. Em seguida, dê-se vista à parte recorrida para contrarrazões. Por fim, proceda-se a secretaria com as demais diligências de praxe.';
+            salvarSessao();
+        }
+
         function mostrarReplica() {
             const campo = document.getElementById('campos-replica');
             const valor = document.getElementById('houve-replica').value;
@@ -991,248 +1711,69 @@
             campo.classList.toggle('ativo', valor === 'Sim');
         }
 
-        function atualizarTextoSentenca() {
-            const resultado = document.getElementById('resultado-julgamento').value;
-            const texto = document.getElementById('texto-sentenca');
-            
-            if (resultado === 'Absolvição') {
-                texto.innerHTML = 'Terminada a votação e assinado o termo, o MM. Juiz de Direito determinou a abertura das portas para que o público retornasse ao salão do júri e leu a <strong>SENTENÇA ABSOLUTÓRIA</strong>, em voz alta, tornando público o julgado.';
-            } else {
-                texto.innerHTML = 'Terminada a votação e assinado o termo, o MM. Juiz de Direito determinou a abertura das portas para que o público retornasse ao salão do júri e leu a <strong>SENTENÇA CONDENATÓRIA</strong>, em voz alta, tornando público o julgado.';
-            }
+        // ---------- Ata ----------
+        function mostrarAtos() {
+            document.getElementById('lista-atos').innerHTML = Ata.ATOS.map(a =>
+                `<div class="ato"><input type="checkbox" id="${a.id}"><label for="${a.id}">${a.nome}${a.lei ? ` (CPP, ${a.lei})` : ''}</label></div>`).join('');
         }
 
-        // Função para formatar hora
-        function formatarHora(hora) {
-            if (!hora) return '';
-            const [h, m] = hora.split(':');
-            const hInt = parseInt(h);
-            const mInt = parseInt(m);
-            if (mInt === 0) {
-                return `${hInt}h`;
-            } else {
-                return `${hInt}h${mInt.toString().padStart(2, '0')}min`;
-            }
-        }
-
-        // Função para formatar data
-        function formatarData(data) {
-            if (!data) return '';
-            const [ano, mes, dia] = data.split('-');
-            return `${dia}/${mes}/${ano}`;
-        }
-
-        // Função para gerar a ata
-        function gerarAta() {
-            // Validações básicas
-            const comarca = document.getElementById('comarca').value.trim();
-            const unidadeJudiciaria = document.getElementById('unidade-judiciaria').value.trim();
-            const digitador = document.getElementById('nome-digitador').value.trim();
-            const cargoDigitador = document.getElementById('cargo-digitador').value.trim();
-            
-            if (!comarca) {
-                alert('Por favor, informe a comarca.');
-                return;
-            }
-            
-            if (!unidadeJudiciaria) {
-                alert('Por favor, informe a unidade judiciária.');
-                return;
-            }
-            
-            if (!digitador) {
-                alert('Por favor, informe o nome do digitador.');
-                return;
-            }
-            
-            if (!cargoDigitador) {
-                alert('Por favor, informe o cargo do digitador.');
-                return;
-            }
-            
-            const numeroProcesso = document.getElementById('numero-processo').value.trim();
-            if (!numeroProcesso || !/^\d{7}-\d{2}\.\d{4}\.8\.06\.\d{4}$/.test(numeroProcesso)) {
-                alert('❌ Número de processo inválido ou não preenchido!\nFormato: 0000000-00.0000.8.06.0000');
-                return;
-            }
-
-            if (conselho.length === 0) {
-                alert('❌ Realize o sorteio do conselho antes de gerar a ata!');
-                return;
-            }
-
-            // Coletar dados do formulário
-            const dados = {
-                comarca: comarca,
-                unidadeJudiciaria: unidadeJudiciaria,
-                digitador: digitador,
-                cargoDigitador: cargoDigitador,
-                numeroSessao: document.getElementById('numero-sessao').value,
-                dataSessao: formatarData(document.getElementById('data-sessao').value),
-                horaSessao: formatarHora(document.getElementById('hora-sessao').value),
-                numeroProcesso: numeroProcesso,
-                nomeJuiz: document.getElementById('nome-juiz').value,
-                nomePromotor: document.getElementById('nome-promotor').value,
-                tipoDefensor: document.getElementById('tipo-defensor').value,
-                nomeDefensor: document.getElementById('nome-defensor').value,
-                oab: document.getElementById('oab').value,
-                nomeAcusados: obterAcusados(),
-                juradosDispensados: document.getElementById('jurados-dispensados').value,
-                fundamentoDispensa: document.getElementById('fundamento-dispensa').value,
-                suplentes: document.getElementById('suplentes').value,
-                nomesSuplentes: document.getElementById('nomes-suplentes').value,
-                testemunhasDispensadas: document.getElementById('testemunhas-dispensadas').value,
-                haVitima: document.getElementById('ha-vitima').value,
-                nomeVitima: document.getElementById('nome-vitima').value,
-                haTestemunhas: document.getElementById('ha-testemunhas').value,
-                testemunhasAcusacao: document.getElementById('testemunhas-acusacao').value,
-                informantesAcusacao: document.getElementById('informantes-acusacao').value,
-                testemunhasDefesa: document.getElementById('testemunhas-defesa').value,
-                informantesDefesa: document.getElementById('informantes-defesa').value,
-                // Os campos abaixo não existem no seu HTML, adicionei-os aqui para evitar erros, mas você pode removê-los se não for usá-los.
-                haDiligencia: 'Não', 
-                qualDiligencia: '',
-                diligenciaDeferida: '',
-                fundamentoDiligencia: '',
-                horaMpInicio: formatarHora(document.getElementById('hora-mp-inicio').value),
-                horaMpFim: formatarHora(document.getElementById('hora-mp-fim').value),
-                pedidoMp: document.getElementById('pedido-mp').value,
-                horaDefesaInicio: formatarHora(document.getElementById('hora-defesa-inicio').value),
-                horaDefesaFim: formatarHora(document.getElementById('hora-defesa-fim').value),
-                pedidoDefesa: document.getElementById('pedido-defesa').value,
-                houveReplica: document.getElementById('houve-replica').value,
-                horaReplicaInicio: formatarHora(document.getElementById('hora-replica-inicio').value),
-                horaReplicaFim: formatarHora(document.getElementById('hora-replica-fim').value),
-                horaTriplicaInicio: formatarHora(document.getElementById('hora-treplica-inicio').value),
-                horaTriplicaFim: formatarHora(document.getElementById('hora-treplica-fim').value),
-                resultadoJulgamento: document.getElementById('resultado-julgamento').value,
-                houveRecurso: document.getElementById('houve-recurso').value,
-                quemRecorreu: document.getElementById('quem-recorreu').value,
-                fundamentoRecurso: document.getElementById('fundamento-recurso').value,
-                proximaSessao: document.getElementById('proxima-sessao').value,
-                dataProximaSessao: formatarData(document.getElementById('data-proxima-sessao').value),
-                horaProximaSessao: formatarHora(document.getElementById('hora-proxima-sessao').value)
-            };
-
-           // Gerar texto da ata
-            let ata = [];
-            
-            ata.push(`ATA DA ${dados.numeroSessao}ª SESSÃO DE JULGAMENTO DO TRIBUNAL DO JÚRI`);
-            ata.push(`Aos ${dados.dataSessao}, às ${dados.horaSessao}, nesta cidade e Comarca de ${dados.comarca} (${dados.unidadeJudiciaria}), Estado do Ceará, no edifício do Tribunal do Júri, em plenário, presentes o MM. Juiz de Direito, Dr. ${dados.nomeJuiz}, o Promotor de Justiça, Dr. ${dados.nomePromotor}, o ${dados.tipoDefensor} ${dados.nomeDefensor}${dados.tipoDefensor === 'Advogado(a)' && dados.oab ? ' - OAB/' + dados.oab : ''}, os Senhores Jurados abaixo identificados, o(s) Acusado(s), Sr(s). ${dados.nomeAcusados} e os demais circunstantes.`);
-            
-            ata.push(`Às ${dados.horaSessao} deu-se início aos trabalhos preparatórios para o julgamento dos autos de Ação Penal nº ${dados.numeroProcesso}, momento em que o MM. Juiz de Direito, Presidente da presente sessão de julgamento, após atestar a presença das partes e demais profissionais acima identificados, deliberou acerca dos pedidos de isenção e dispensa dos jurados.`);
-            
-            ata.push("No mesmo momento, o MM. Juiz Presidente determinou que as testemunhas/ofendido(s) presentes fossem recolhidas a um lugar onde umas não pudessem ouvir os depoimentos das outras, garantindo-se a incomunicabilidade, e passou a verificar se a urna continha as cédulas com os nomes dos jurados sorteados.");
-            
-            ata.push("Precedentemente ao sorteio dos jurados e, em atenção ao art. 5º da Recomendação n. 55, de 08/10/2019, do CNJ, o magistrado determinou a exibição do vídeo institucional elaborado por aquele órgão, objetivando ambientar os jurados convocados para a sessão de julgamento.");
-            
-            ata.push(`Às ${dados.horaSessao} foi dado início ao julgamento do(s) réu(s) ${dados.nomeAcusados}, utilizando-se do sistema Microsoft Teams, na qual se procedeu à gravação audiovisual dos depoimentos e do interrogatório. O MM. Juiz de Direito ordenou que o Sr. Diretor de Secretaria chamasse nominalmente os jurados convocados, sendo que compareceram os seguintes jurados:`);
-            
-            ata.push(presentes.join(', '));
-
-            // Parágrafos condicionais
-            if (dados.juradosDispensados.trim()) {
-                ata.push(`\nDiante do requerimento tempestivo foram dispensados os jurados: ${dados.juradosDispensados}.`);
-            }
-            if (dados.fundamentoDispensa.trim()) {
-                ata.push(`Os pedidos de dispensa/isenção contaram com o deferimento do Juiz Presidente amparado nos seguintes fundamentos: ${dados.fundamentoDispensa}.`);
-            }
-            if (dados.suplentes === "Sim" && dados.nomesSuplentes.trim()) {
-                ata.push(`Foram sorteados suplentes: ${dados.nomesSuplentes}.`);
-            }
-            if (dados.testemunhasDispensadas.trim()) {
-                ata.push(`De comum acordo, as partes dispensaram a oitiva das testemunhas ${dados.testemunhasDispensadas}, o que foi homologado pelo juízo.`);
-            }
-
-            ata.push("Após, o MM. Juiz declarou que iria formar o Conselho de Sentença e advertiu os jurados quanto às hipóteses de impedimento, suspeição e incompatibilidade, bem como, que uma vez sorteados, não poderiam se comunicar entre si e com outrem, nem manifestar sua opinião sobre o processo, sob pena de exclusão do Conselho de Sentença e multa de 01 (um) a 10 (dez) salários-mínimos.");
-            
-            ata.push("À medida que os nomes foram sorteados, o MM. Juiz de Direito realizou a leitura em voz alta e, aceitos, compuseram o Conselho de Sentença os seguintes jurados:");
-            
-            conselho.forEach((jurado, i) => {
-                ata.push(`${i+1}. ${jurado}`);
+        // Mostra os blocos com data-se="campo" quando o campo tem um dos valores de data-vale.
+        function atualizarCondicionais() {
+            document.querySelectorAll('[data-se]').forEach(el => {
+                el.classList.toggle('ativo', el.dataset.vale.split('|').includes(document.getElementById(el.dataset.se).value));
             });
-            
-            ata.push(`Foram recusados imotivadamente pelo Ministério Público os seguintes jurados: ${recusadosAcusacao.length > 0 ? recusadosAcusacao.join(', ') : 'Nenhum'}.`);
-            ata.push(`Foram recusados imotivadamente pela Defesa os seguintes jurados: ${recusadosDefesa.length > 0 ? recusadosDefesa.join(', ') : 'Nenhum'}.`);
-            
-            ata.push('Seguindo, o MM. Juiz Presidente compromissou o Conselho de Sentença lendo a exortação constante do art. 472 do CPP, pela qual cada jurado chamado nominalmente respondeu: "assim o prometo". Os Srs. Jurados receberam os documentos a que alude o art. 472, parágrafo único, do CPP, momento em que o MM. Juiz de Direito explicou a sua natureza jurídica, expressando-se nos seguintes termos:');
-            
-            ata.push('"Prezados membros do Conselho de Sentença, a partir desse momento os senhores terão acesso ao relatório do processo e também à decisão de pronúncia. Esclareço que a decisão de pronúncia representa um mero juízo de admissibilidade da versão acusatória, sem a qual o réu não poderia ser julgado perante o Tribunal do Júri. Em hipótese alguma, constitui um prejulgamento do caso e não deverá ser considerada pelos Srs. como um argumento de autoridade apto a qualquer juízo de valor a respeito do mérito. Por mandamento constitucional, após a devida instrução e sustentações orais em plenário, o Conselho de Sentença é soberano para, sigilosamente, apreciar as teses que envolvem o presente caso, livre de qualquer influência de terceiros ou mesmo da justiça togada."');
+        }
 
-            // Instrução plenária
-            if (dados.haVitima === "Sim" && dados.nomeVitima.trim()) {
-                ata.push(`Seguindo, teve início a instrução plenária com a oitiva da vítima ${dados.nomeVitima}.`);
+        function ausentesSemJustificativa() {
+            const dispensados = document.getElementById('jurados-dispensados').value.toLocaleLowerCase('pt-BR').split(/[,;\n]/).map(n => n.trim());
+            return ausentes.filter(j => !justificadas.includes(j) && !dispensados.includes(j.toLocaleLowerCase('pt-BR')));
+        }
+
+        function lerCampos() {
+            const d = {};
+            document.querySelectorAll('input[id], select[id], textarea[id]').forEach(el => {
+                d[el.id] = el.type === 'checkbox' ? el.checked : el.value.trim();
+            });
+            return d;
+        }
+
+        // Tudo que impede a ata: unidade, processo, sorteio, acusados e os campos do formulário.
+        function pendenciasDaAta(d) {
+            const falta = [];
+            for (const [id, texto] of [['comarca', 'a comarca'], ['unidade-judiciaria', 'a unidade judiciária'], ['nome-digitador', 'o nome do digitador'], ['cargo-digitador', 'o cargo do digitador']]) {
+                if (!d[id]) falta.push(texto);
             }
-
-            // Testemunhas
-            if (dados.haTestemunhas === "Sim") {
-                if (dados.testemunhasAcusacao.trim()) {
-                    ata.push(`Em continuação, foram inquiridas as seguintes testemunhas/informantes arroladas pela acusação: ${dados.testemunhasAcusacao}. As quais prestaram o compromisso de dizer a verdade, com exceção de ${dados.informantesAcusacao || '________'}, que foi ouvido como informante.`);
-                }
-                if (dados.testemunhasDefesa.trim()) {
-                    ata.push(`Posteriormente, foram tomados os depoimentos das testemunhas/informantes indicadas pela Defesa: ${dados.testemunhasDefesa}. As quais prestaram o compromisso de dizer a verdade, com exceção de ${dados.informantesDefesa || '________'}, que foi ouvido como informante. Todos os depoimentos foram gravados em arquivo de áudio/vídeo e foram juntados aos autos.`);
-                }
-            } else {
-                ata.push("Após, passou-se ao interrogatório do réu.");
+            if (!/^\d{7}-\d{2}\.\d{4}\.8\.06\.\d{4}$/.test(d['numero-processo'])) falta.push('o número do processo, no formato 0000000-00.0000.8.06.0000');
+            if (!sorteio || sorteio.fase !== 'formado') falta.push('o Conselho de Sentença, com o sorteio concluído');
+            else if (obterAcusados().join('\n') !== sorteio.reus.join('\n')) {
+                falta.push(`os mesmos acusados do sorteio (${sorteio.reus.join(', ')}): volte à lista original ou reinicie o sorteio`);
             }
+            return falta.concat(Ata.pendencias(d, ausentesSemJustificativa()));
+        }
 
-            // Diligência
-            if (dados.haDiligencia === "Sim") {
-                ata.push(`Foi requerida diligência probatória ou leitura de peças? Sim. Se sim, qual? ${dados.qualDiligencia} Foi deferida? ${dados.diligenciaDeferida} Por quais fundamentos? ${dados.fundamentoDiligencia}`);
-            } else {
-                ata.push("Foi requerida diligência probatória ou leitura de peças? Não.");
+        function verPendencias() {
+            mensagem('O que falta para a ata', '- ' + pendenciasDaAta(lerCampos()).join('\n- '));
+        }
+
+        async function gerarAta() {
+            const d = lerCampos();
+            if (pendenciasDaAta(d).length) {
+                verPendencias();
+                return;
             }
+            const reus = obterAcusados();
+            const semJustificativa = ausentesSemJustificativa();
+            const naoMarcados = Ata.ATOS.filter(a => a.lei && !d[a.id]);
+            if (naoMarcados.length && !await perguntar({
+                titulo: 'Há atos do CPP não marcados',
+                texto: 'Estes atos não constarão da ata:\n- ' + naoMarcados.map(a => a.nome).join('\n- '),
+                ok: 'Gerar assim mesmo'
+            })) return;
 
-            ata.push("Ato contínuo, foi garantido ao acusado o direito de entrevistar-se de maneira reservada com o seu defensor. Após, o acusado foi informado de todos os seus direitos constitucionais, em especial: o direito de permanecer calado e de não responder as perguntas que lhe forem formuladas.");
-            
-            ata.push("Dirigindo-se aos Srs. Jurados, o MM. Juiz de Direito explicou que o eventual silêncio do acusado não importará em confissão e não poderá ser interpretado em prejuízo da sua defesa. Na sequência, o acusado exerceu a sua autodefesa em plenário, tudo conforme arquivo de áudio/vídeo que foi juntado aos autos.");
-            
-            ata.push(`Seguindo, o MM. Juiz de Direito advertiu às partes das proibições constantes no artigo 478, incisos I e II e artigo 479 do Código de Processo Penal e passou a palavra ao DD. representante do Ministério Público, Dr. ${dados.nomePromotor}, o qual, utilizando-se do horário das ${dados.horaMpInicio} às ${dados.horaMpFim}, requereu: ${dados.pedidoMp || '____'}.`);
-            
-            ata.push(`Em seguida, foi concedida a palavra ao ${dados.tipoDefensor} ${dados.nomeDefensor}${dados.tipoDefensor === 'Advogado(a)' && dados.oab ? ' - OAB/' + dados.oab : ''}, que requereu: ${dados.pedidoDefesa || '____'}. Utilizando-se do horário das ${dados.horaDefesaInicio} às ${dados.horaDefesaFim}.`);
-            
-            ata.push(`Terminado o discurso da Defesa, o Meritíssimo Juiz indagou à Representante do Ministério Público se desejava ir à réplica, tendo ela respondido que ${dados.houveReplica}.`);
-
-            if (dados.houveReplica === "Sim") {
-                ata.push(`Usando o direito da réplica das ${dados.horaReplicaInicio} às ${dados.horaReplicaFim}, o DD. representante do Ministério Público reiterou o pedido de condenação.`);
-                ata.push(`Treplicando, a Defesa falou das ${dados.horaTriplicaInicio} às ${dados.horaTriplicaFim} e reforçou o pedido de absolvição.`);
-            }
-
-            ata.push("Encerrados os debates, após questionados pelo MM. Juiz de Direito, os jurados informaram que estavam habilitados a julgar o caso penal e que não necessitavam de qualquer outro esclarecimento.");
-            ata.push("Na sequência, uma vez lidos e explicados os quesitos em plenário, nenhuma das partes fez qualquer requerimento ou reclamação. Em seguida, o MM. Juiz de Direito declarou que iria proceder à votação e solicitou que o salão fosse esvaziado para este fim, permanecendo apenas as partes, o Oficial de Justiça e a mim, Diretor de Secretaria.");
-            ata.push("No salão esvaziado, sob sua presidência, após a advertência constante no disposto no artigo 485, § 2º, do Código de Processo Penal, explicou o procedimento a ser seguido e deu início à votação, fazendo o uso de pequenas cédulas, feitas de papel opaco, facilmente dobráveis e que continham as palavras \"sim\" e \"não\".");
-            ata.push("Durante a votação, foram utilizadas duas urnas, sendo uma para os votos e a outra para as cédulas não utilizadas. Após cada resposta, verificados os votos e as cédulas não utilizadas, o MM. Juiz de Direito determinou o registro no termo de votação de cada quesito, bem como o resultado do julgamento.");
-            
-            // Sentença
-            const textoSentenca = dados.resultadoJulgamento === 'Absolvição' 
-                ? "Terminada a votação e assinado o termo, o MM. Juiz de Direito determinou a abertura das portas para que o público retornasse ao salão do júri e leu a SENTENÇA ABSOLUTÓRIA, em voz alta, tornando público o julgado."
-                : "Terminada a votação e assinado o termo, o MM. Juiz de Direito determinou a abertura das portas para que o público retornasse ao salão do júri e leu a SENTENÇA CONDENATÓRIA, em voz alta, tornando público o julgado.";
-            
-            ata.push(textoSentenca);
-
-            // Recurso
-            if (dados.houveRecurso === "Sim") {
-                ata.push(`${dados.quemRecorreu} manifestou, em plenário, a intenção de recorrer da decisão, nos termos do ${dados.fundamentoRecurso}, alegando nulidade posterior à pronúncia.`);
-                ata.push('Decisão: "Recebo o recurso interposto uma vez que estão presentes os pressupostos de admissibilidade. Após a degravação dos registros de áudios desta sessão de julgamento, remetam-se os autos à Defensoria Pública para apresentação das razões recursais. Em seguida, dê-se vista ao Ministério Público para contrarrazões. Por fim, proceda-se a secretaria com as demais diligências de praxe."');
-            }
-
-            // Próxima data
-            if (dados.proximaSessao === "Sim") {
-                ata.push(`Agradecendo às partes e aos Srs. Jurados e, lembrando-os da convocação para o dia ${dados.dataProximaSessao}, às ${dados.horaProximaSessao}, o MM. Juiz de Direito deu por encerrada a sessão. Do que para constar, eu, ${dados.digitador}, ${dados.cargoDigitador}, lavrei a presente ata.`);
-            } else {
-                ata.push(`Agradecendo às partes e aos Srs. Jurados, o MM. Juiz de Direito deu por encerrada a sessão. Do que para constar, eu, ${dados.digitador}, ${dados.cargoDigitador}, lavrei a presente ata.`);
-            }
-
-            // Criar e baixar arquivo
-            const textoCompleto = ata.join('\n\n');
-            const blob = new Blob([textoCompleto], { type: 'text/plain;charset=utf-8' });
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `ATA_JURI_${numeroProcesso}.txt`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
+            const { texto, arquivo } = montarRegistro();
+            const codigo = await sha256(texto);
+            baixarTexto(Ata.montar(d, { presentes, semJustificativa, justificadas, sorteio, reus, registro: codigo && { arquivo, codigo } }),
+                `ATA_JURI_${d['numero-processo']}.txt`);
         }
     </script>
 </body>

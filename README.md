@@ -15,11 +15,12 @@ O sistema está dividido em três seções intuitivas que guiam o usuário atrav
 1.  **📋 Presença dos Jurados:**
     * **Gestão de Lista:** Contém uma lista pré-definida de jurados convocados.
     * **Registro de Presença:** Permite marcar de forma rápida a presença de cada jurado ou justificar sua ausência.
-    * **Controle de Quórum:** Ajuda a validar se o número mínimo de jurados está presente para iniciar o sorteio.
+    * **Controle de Quórum:** Só libera o sorteio com pelo menos 15 jurados presentes (CPP, art. 463).
 
 2.  **🎲 Sorteio do Conselho de Sentença:**
-    * **Sorteio Dinâmico:** Realiza o sorteio aleatório dos jurados presentes.
-    * **Gerenciamento de Recusas:** Permite registrar as recusas imotivadas da acusação e da defesa, com contadores para garantir o limite de três recusas para cada parte.
+    * **Sorteio Dinâmico:** Dois modos. Na **urna física**, o juiz retira a cédula e o nome é registrado no sistema. No **eletrônico**, o sistema sorteia com o gerador criptográfico do navegador; use só com autorização do juiz, pois o CPP descreve urna e cédulas (arts. 462 e 467).
+    * **Gerenciamento de Recusas:** Consulta primeiro a defesa e depois o Ministério Público (CPP, art. 468), com três recusas para cada acusado e três para o Ministério Público. Havendo vários réus, o juiz pode fixar outro limite para o MP.
+    * **Registro do Sorteio:** Guarda data e hora de cada sorteio, decisão, correção e reinício, e permite baixar tudo em `.txt`.
     * **Painel em Tempo Real:** Exibe de forma clara e instantânea a composição do Conselho de Sentença, os jurados recusados e os impedidos, garantindo transparência ao processo.
 
 3.  **📄 Geração da Ata de Julgamento:**
@@ -40,6 +41,21 @@ O sistema é construído como uma aplicação web estática, totalmente independ
 * **Portátil:** Funciona diretamente no navegador, sem a necessidade de instalação.
 * **Offline:** Pode ser usado mesmo sem conexão com a internet.
 * **Simples de Usar:** A interface foi projetada para ser intuitiva e guiar o usuário em cada etapa.
+
+---
+
+#### **Limitações**
+
+* Os dados ficam no navegador usado, sem criptografia. A ata cita o código SHA-256 do registro do sorteio: se o arquivo for alterado depois, o código não confere. Isso não impede alteração feita antes de gerar a ata. Em computador compartilhado, use "Apagar dados da sessão" ao terminar.
+* A ata só afirma o que foi informado ou marcado no formulário. Ainda assim é um rascunho: revise todo o texto antes de assinar.
+
+#### **Como conferir o registro do sorteio**
+
+No Windows, rode `certutil -hashfile NOME_DO_ARQUIVO.txt SHA256` e compare com o código citado na ata.
+
+#### **Testes**
+
+`node --test` (Node 18 ou mais novo, sem dependências).
 
 ---
 
