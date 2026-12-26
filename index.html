@@ -330,6 +330,48 @@
             font-size: 0.8em;
             margin-left: 10px;
         }
+
+        #painel-sorteio {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        #painel-sorteio p {
+            margin: 15px 0;
+            font-size: 1.1em;
+        }
+
+        .sorteado {
+            font-size: 2em;
+            font-weight: 700;
+            color: #2c3e50;
+            overflow-wrap: anywhere;
+        }
+
+        .exclusao {
+            margin-top: 15px;
+        }
+
+        .exclusao select {
+            padding: 12px;
+            font-size: 1em;
+        }
+
+        .btn-desfazer {
+            margin-top: 20px;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #aviso-sessao {
+            display: none;
+            margin: 20px;
+            background: #fff3cd;
+            color: #664d03;
+        }
     </style>
 </head>
 <body>
@@ -345,6 +387,8 @@
             <button class="tab" onclick="abrirAba('sorteio')">🎲 Sorteio do Conselho</button>
             <button class="tab" onclick="abrirAba('ata')">📄 Dados da Ata</button>
         </div>
+
+        <div id="aviso-sessao" class="alert" role="status"></div>
 
         <div id="presenca" class="tab-content active">
             <div class="section">
@@ -384,6 +428,8 @@
                     <button class="btn btn-success" onclick="registrarPresenca()">💾 Registrar Presenças</button>
                 </div>
                 <div id="lista-jurados-container"></div>
+                <p style="margin-top: 20px;">Os dados ficam salvos só neste navegador. Em computador compartilhado, apague-os ao terminar.</p>
+                <button class="btn btn-danger" onclick="apagarSessao()">🗑️ Apagar dados da sessão</button>
             </div>
         </div>
 
@@ -391,10 +437,13 @@
             <div class="section">
                 <h3>Sorteio do Conselho de Sentença</h3>
                 <div style="text-align: center; margin-bottom: 30px;">
-                    <button class="btn btn-success" onclick="iniciarSorteio()" style="font-size: 1.3em; padding: 20px 40px;">
+                    <button class="btn btn-success" id="btn-iniciar-sorteio" onclick="iniciarSorteio()" style="font-size: 1.3em; padding: 20px 40px;">
                         🎲 INICIAR SORTEIO DO CONSELHO
                     </button>
+                    <button class="btn btn-primary" id="btn-registro" onclick="baixarRegistro()" disabled>📥 Baixar registro do sorteio</button>
                 </div>
+
+                <div id="painel-sorteio" aria-live="polite"></div>
                 
                 <div class="resultado-grid">
                     <div class="lista-resultado">
@@ -410,7 +459,7 @@
                         <div id="recusados-acusacao"></div>
                     </div>
                     <div class="lista-resultado">
-                        <h4>🚫 Impedidos (Foro Íntimo)</h4>
+                        <h4>🚫 Excluídos (impedimento, suspeição e outros)</h4>
                         <div id="impedidos-lista"></div>
                     </div>
                 </div>
@@ -562,6 +611,49 @@
                 </div>
 
                 <div class="section">
+                    <h3>Diligências e Quesitos</h3>
+                    <div class="form-group">
+                        <label>Foi requerida diligência probatória ou leitura de peças?</label>
+                        <select id="ha-diligencia" onchange="mostrarDiligencia()">
+                            <option value="">Selecione</option>
+                            <option value="Não">Não</option>
+                            <option value="Sim">Sim</option>
+                        </select>
+                    </div>
+                    <div class="condicional" id="campos-diligencia">
+                        <div class="form-group">
+                            <label>Qual diligência ou leitura?</label>
+                            <textarea id="qual-diligencia" rows="2"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Foi deferida?</label>
+                            <select id="diligencia-deferida">
+                                <option value="">Selecione</option>
+                                <option value="Sim">Sim</option>
+                                <option value="Não">Não</option>
+                                <option value="Em parte">Em parte</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Fundamentos da decisão:</label>
+                            <textarea id="fundamento-diligencia" rows="2"></textarea>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Houve requerimento ou reclamação sobre os quesitos?</label>
+                        <select id="ha-reclamacao-quesitos" onchange="mostrarQuesitos()">
+                            <option value="">Selecione</option>
+                            <option value="Não">Não</option>
+                            <option value="Sim">Sim</option>
+                        </select>
+                    </div>
+                    <div class="form-group condicional" id="campos-quesitos">
+                        <label>Requerimento ou reclamação, quem fez e o que foi decidido:</label>
+                        <textarea id="reclamacao-quesitos" rows="3"></textarea>
+                    </div>
+                </div>
+
+                <div class="section">
                     <h3>Debates Orais</h3>
                     <div class="form-row">
                         <div class="form-group">
@@ -658,8 +750,17 @@
                             </div>
                             <div class="form-group">
                                 <label>Fundamento do recurso:</label>
-                                <input type="text" id="fundamento-recurso" placeholder="Ex: art. 593, III, a do CPP" value="art. 593, III, &quot;a&quot; do CPP">
+                                <input type="text" id="fundamento-recurso" placeholder="Ex: art. 593, III, a do CPP">
                             </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Alegação do recorrente:</label>
+                            <textarea id="alegacao-recurso" placeholder="Ex: decisão manifestamente contrária à prova dos autos" rows="2"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Decisão do juiz sobre o recurso (em branco, não entra na ata):</label>
+                            <textarea id="decisao-recurso" rows="4"></textarea>
+                            <button type="button" class="btn btn-add-field" onclick="usarDecisaoPadrao()">Usar texto padrão de recebimento</button>
                         </div>
                     </div>
                 </div>
@@ -697,21 +798,153 @@
         </div>
     </div>
 
+    <script id="nucleo-sorteio">
+        // Regras do sorteio, sem acesso à página. Testadas em tests/sorteio.test.js.
+        const Juri = (function () {
+            const QUORUM = 15;        // CPP, art. 463
+            const VAGAS = 7;          // CPP, art. 447
+            const LIMITE_RECUSAS = 3; // CPP, art. 468
+            const MOTIVOS = ['Impedimento', 'Suspeição', 'Incompatibilidade', 'Foro íntimo'];
+
+            // Índice uniforme de 0 a n-1, com o gerador criptográfico do navegador.
+            // Descarta a sobra de 2^32 para não favorecer nenhum nome.
+            function indiceAleatorio(n) {
+                const limite = Math.floor(4294967296 / n) * n;
+                const buf = new Uint32Array(1);
+                do { crypto.getRandomValues(buf); } while (buf[0] >= limite);
+                return buf[0] % n;
+            }
+
+            const copiar = o => JSON.parse(JSON.stringify(o));
+
+            function anotar(s, tipo, jurado, detalhe) {
+                s.eventos.push({ hora: new Date().toISOString(), tipo, jurado: jurado || '', detalhe: detalhe || '' });
+            }
+
+            function criar(presentes, eventosAnteriores) {
+                if (presentes.length < QUORUM) {
+                    throw new Error(`Há ${presentes.length} jurados presentes. A sessão só pode ser instalada com pelo menos ${QUORUM} (CPP, art. 463).`);
+                }
+                const s = {
+                    presentes: [...presentes], urna: [...presentes], conselho: [],
+                    recusadosDefesa: [], recusadosAcusacao: [], impedidos: [],
+                    sorteado: null, fase: 'sortear', desfazer: [],
+                    eventos: copiar(eventosAnteriores || [])
+                };
+                anotar(s, 'Início do sorteio', '', `${presentes.length} jurados na urna: ${presentes.join('; ')}`);
+                return s;
+            }
+
+            function exigirFase(s, fase) {
+                if (s.fase !== fase) throw new Error('Esta decisão não cabe na etapa atual do sorteio.');
+            }
+
+            function sortear(s, sortearIndice) {
+                exigirFase(s, 'sortear');
+                const i = (sortearIndice || indiceAleatorio)(s.urna.length);
+                s.sorteado = s.urna.splice(i, 1)[0];
+                s.fase = 'impedimento';
+                s.desfazer = []; // Decisões anteriores ao novo sorteio ficam definitivas.
+                anotar(s, 'Jurado sorteado', s.sorteado);
+            }
+
+            function guardar(s) {
+                const { desfazer, eventos, ...resto } = s;
+                s.desfazer.push(copiar(resto));
+            }
+
+            function encerrarJurado(s) {
+                s.sorteado = null;
+                if (s.conselho.length === VAGAS) {
+                    s.fase = 'formado';
+                    anotar(s, 'Conselho de Sentença formado', '', s.conselho.join('; '));
+                } else if (s.conselho.length + s.urna.length < VAGAS) {
+                    s.fase = 'insuficiente';
+                    anotar(s, 'Número insuficiente de jurados', '', 'Não é possível completar 7 jurados (CPP, art. 471)');
+                } else {
+                    s.fase = 'sortear';
+                }
+            }
+
+            function aceitar(s) {
+                s.conselho.push(s.sorteado);
+                anotar(s, 'Jurado aceito', s.sorteado, `${s.conselho.length}º membro do Conselho`);
+                encerrarJurado(s);
+            }
+
+            // Passa à próxima parte que ainda pode recusar: primeiro a defesa, depois o MP.
+            function avancar(s, proxima) {
+                if (proxima === 'defesa') {
+                    if (s.recusadosDefesa.length < LIMITE_RECUSAS) { s.fase = 'defesa'; return; }
+                    anotar(s, 'Defesa sem recusas restantes', s.sorteado);
+                }
+                if (s.recusadosAcusacao.length < LIMITE_RECUSAS) { s.fase = 'acusacao'; return; }
+                anotar(s, 'Ministério Público sem recusas restantes', s.sorteado);
+                aceitar(s);
+            }
+
+            function semImpedimento(s) {
+                exigirFase(s, 'impedimento');
+                guardar(s);
+                anotar(s, 'Sem impedimento', s.sorteado);
+                avancar(s, 'defesa');
+            }
+
+            function excluir(s, motivo) {
+                exigirFase(s, 'impedimento');
+                if (!MOTIVOS.includes(motivo)) throw new Error('Escolha o motivo da exclusão.');
+                guardar(s);
+                s.impedidos.push({ nome: s.sorteado, motivo });
+                anotar(s, 'Jurado excluído', s.sorteado, motivo);
+                encerrarJurado(s);
+            }
+
+            function manifestar(s, parte, decisao) {
+                exigirFase(s, parte);
+                if (decisao !== 'aceita' && decisao !== 'recusa') throw new Error('Decisão inválida.');
+                guardar(s);
+                const nome = parte === 'defesa' ? 'Defesa' : 'Ministério Público';
+                if (decisao === 'recusa') {
+                    (parte === 'defesa' ? s.recusadosDefesa : s.recusadosAcusacao).push(s.sorteado);
+                    anotar(s, `Recusa imotivada: ${nome}`, s.sorteado);
+                    encerrarJurado(s);
+                } else {
+                    anotar(s, `Aceito: ${nome}`, s.sorteado);
+                    if (parte === 'defesa') avancar(s, 'acusacao'); else aceitar(s);
+                }
+            }
+
+            // Desfaz só decisões sobre o último jurado sorteado. O sorteio em si nunca é desfeito.
+            function desfazer(s) {
+                const anterior = s.desfazer.pop();
+                if (!anterior) throw new Error('Não há decisão a desfazer.');
+                Object.assign(s, anterior);
+                anotar(s, 'Última decisão desfeita', s.sorteado);
+            }
+
+            return { QUORUM, VAGAS, LIMITE_RECUSAS, MOTIVOS, indiceAleatorio, criar, sortear, semImpedimento, excluir, manifestar, desfazer };
+        })();
+    </script>
+
     <script>
         // Lista de jurados (será preenchida pelo usuário)
         let jurados = [];
         let presentes = [];
         let ausentes = [];
         let justificadas = [];
-        let conselho = [];
-        let recusadosDefesa = [];
-        let recusadosAcusacao = [];
-        let impedidos = [];
+        let sorteio = null; // Estado do sorteio (ver Juri, acima)
 
         // Inicializar quando a página carregar
         document.addEventListener('DOMContentLoaded', function() {
             // Garante que o texto da sentença inicial esteja correto ao carregar a página
+            restaurarSessao();
             atualizarTextoSentenca(); 
+            renderizarSorteio();
+            document.addEventListener('input', salvarSessao);
+            document.addEventListener('change', salvarSessao);
+            window.addEventListener('storage', e => {
+                if (e.key === CHAVE) avisar('⚠️ Esta sessão foi alterada em outra aba. Feche uma delas e recarregue a página para não perder dados.');
+            });
         });
 
         // Função para abrir abas
@@ -737,9 +970,30 @@
                 return;
             }
             
-            jurados = listaInput.split('\n').filter(nome => nome.trim() !== '');
+            if (sorteioBloqueiaLista()) return;
+
+            const nomes = listaInput.split('\n').map(nome => nome.trim()).filter(nome => nome !== '');
+            const chave = nome => nome.toLocaleLowerCase('pt-BR').replace(/\s+/g, ' ');
+            const repetidos = nomes.filter((nome, i) => nomes.findIndex(n => chave(n) === chave(nome)) !== i);
+            if (repetidos.length > 0) {
+                alert(`⚠️ Há nomes repetidos: ${repetidos.join(', ')}.\n\nRemova a repetição ou, se forem homônimos, acrescente algo que os diferencie.`);
+                return;
+            }
+
+            jurados = nomes;
+            presentes = [];
+            ausentes = [];
+            justificadas = [];
             criarListaJurados();
+            salvarSessao();
             alert(`Foram carregados ${jurados.length} jurados na lista.`);
+        }
+
+        // Depois de iniciado o sorteio, a lista e a presença não mudam.
+        function sorteioBloqueiaLista() {
+            if (!sorteio) return false;
+            alert('⚠️ O sorteio já foi iniciado. A lista e a presença não podem mais ser alteradas.\n\nPara outra sessão, baixe a ata e o registro e use "Apagar dados da sessão".');
+            return true;
         }
 
         // Criar lista de jurados
@@ -751,7 +1005,7 @@
                 const item = document.createElement('div');
                 item.className = 'jurado-item';
                 item.innerHTML = `
-                    <div class="jurado-name">${jurado}</div>
+                    <div class="jurado-name">${esc(jurado)}</div>
                     <div class="checkbox-group">
                         <div class="checkbox-item">
                             <input type="checkbox" id="presente-${index}" onchange="atualizarCheckboxes(${index}, 'presente')">
@@ -810,6 +1064,7 @@
                 document.getElementById(`presente-${index}`).checked = true;
                 document.getElementById(`justificada-${index}`).checked = false;
             });
+            salvarSessao();
         }
 
         // Limpar todas as seleções
@@ -823,10 +1078,12 @@
                 document.getElementById(`presente-${index}`).checked = false;
                 document.getElementById(`justificada-${index}`).checked = false;
             });
+            salvarSessao();
         }
 
         // Registrar presença
         function registrarPresenca() {
+            if (sorteioBloqueiaLista()) return;
             if (jurados.length === 0) {
                 alert('Primeiro carregue a lista de jurados.');
                 return;
@@ -850,96 +1107,162 @@
                 }
             });
             
-            alert(`✅ Presença registrada!\n\n📋 Presentes: ${presentes.length}\n❌ Ausentes: ${ausentes.length}\n📝 Justificadas: ${justificadas.length}`);
+            alert(`✅ Presença registrada!\n\n📋 Presentes: ${presentes.length}\n❌ Ausentes: ${ausentes.length}\n📝 Justificadas: ${justificadas.length}`
+                + (presentes.length < Juri.QUORUM ? `\n\n⚠️ Abaixo do mínimo de ${Juri.QUORUM} jurados para instalar a sessão (CPP, art. 463).` : ''));
+            salvarSessao();
         }
 
-        // Iniciar sorteio
+        // ---------- Sorteio na tela ----------
+        const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
         function iniciarSorteio() {
             if (presentes.length === 0) {
                 alert('⚠️ Primeiro registre a presença dos jurados na aba anterior!');
                 return;
             }
-            
-            if (presentes.length < 7) {
-                alert('⚠️ Não há jurados suficientes para formar o conselho (mínimo 7)!');
+            let anteriores = [];
+            if (sorteio) {
+                const motivo = (prompt('Já existe um sorteio registrado. Reiniciar descarta o Conselho atual, mas o histórico é mantido.\n\nInforme o motivo para reiniciar:') || '').trim();
+                if (!motivo) return;
+                anteriores = [...sorteio.eventos, { hora: new Date().toISOString(), tipo: 'Sorteio reiniciado', jurado: '', detalhe: motivo }];
+            }
+            try {
+                sorteio = Juri.criar(presentes, anteriores);
+            } catch (e) {
+                alert('⚠️ ' + e.message);
                 return;
             }
-            
-            // Resetar listas
-            conselho = [];
-            recusadosDefesa = [];
-            recusadosAcusacao = [];
-            impedidos = [];
-            
-            let recusasDefesa = 3;
-            let recusasAcusacao = 3;
-            let listaPresentes = [...presentes]; // Copia a lista de presentes para não modificar a original
-            
-            // Sorteio automático
-            while (conselho.length < 7 && listaPresentes.length > 0) {
-                const indiceAleatorio = Math.floor(Math.random() * listaPresentes.length);
-                const juradoSorteado = listaPresentes[indiceAleatorio];
-                
-                const aceitar = confirm(`🎲 Jurado sorteado: ${juradoSorteado}\n\n✅ Clique OK para ACEITAR no conselho\n❌ Clique CANCELAR para RECUSAR`);
-                
-                if (aceitar) {
-                    conselho.push(juradoSorteado);
-                } else {
-                    const tipoRecusa = prompt(`❌ Recusa do jurado: ${juradoSorteado}\n\nDigite:\n1 - Recusa pela DEFESA\n2 - Recusa pela ACUSAÇÃO\n3 - Impedimento (Foro Íntimo)`);
-                    
-                    if (tipoRecusa === '1') {
-                        if (recusasDefesa > 0) {
-                            recusadosDefesa.push(juradoSorteado);
-                            recusasDefesa--;
-                        } else {
-                            alert('⚠️ Limite de recusas pela Defesa atingido! Jurado será aceito automaticamente.');
-                            conselho.push(juradoSorteado);
-                        }
-                    } else if (tipoRecusa === '2') {
-                        if (recusasAcusacao > 0) {
-                            recusadosAcusacao.push(juradoSorteado);
-                            recusasAcusacao--;
-                        } else {
-                            alert('⚠️ Limite de recusas pela Acusação atingido! Jurado será aceito automaticamente.');
-                            conselho.push(juradoSorteado);
-                        }
-                    } else if (tipoRecusa === '3') {
-                        impedidos.push(juradoSorteado);
-                    } else {
-                        alert('⚠️ Opção inválida! Jurado será aceito automaticamente.');
-                        conselho.push(juradoSorteado);
-                    }
-                }
-                
-                listaPresentes.splice(indiceAleatorio, 1); // Remove o jurado sorteado da lista de disponíveis
+            renderizarSorteio();
+            salvarSessao();
+        }
+
+        // Executa uma ação do sorteio, mostra o resultado e salva.
+        function agir(acao, ...args) {
+            try {
+                Juri[acao](sorteio, ...args);
+            } catch (e) {
+                alert('⚠️ ' + e.message);
             }
-            
-            atualizarListasResultado();
-            
-            if (conselho.length === 7) {
-                alert('🎉 Conselho de Sentença formado com sucesso!\n\n👥 7 jurados sorteados e aceitos.');
+            renderizarSorteio();
+            salvarSessao();
+        }
+
+        function renderizarSorteio() {
+            const painel = document.getElementById('painel-sorteio');
+            const s = sorteio;
+            document.getElementById('btn-iniciar-sorteio').textContent = s ? '🔄 REINICIAR SORTEIO' : '🎲 INICIAR SORTEIO DO CONSELHO';
+            document.getElementById('btn-registro').disabled = !s;
+
+            if (!s) {
+                painel.innerHTML = '';
             } else {
-                alert('⚠️ Não foi possível formar o conselho completo devido ao número insuficiente de jurados.');
+                const restam = lista => Juri.LIMITE_RECUSAS - lista.length;
+                const nome = s.sorteado ? `<div class="sorteado">${esc(s.sorteado)}</div>` : '';
+                const partes = {
+                    sortear: `<p>${s.conselho.length} de ${Juri.VAGAS} jurados definidos. Restam ${s.urna.length} na urna.</p>
+                        <button class="btn btn-success" onclick="agir('sortear')">🎲 Sortear próximo jurado</button>`,
+                    impedimento: `<p>Há impedimento, suspeição ou incompatibilidade?</p>
+                        <button class="btn btn-success" onclick="agir('semImpedimento')">Não há</button>
+                        <div class="exclusao">
+                            <select id="motivo-exclusao" aria-label="Motivo da exclusão">
+                                <option value="">Motivo da exclusão</option>
+                                ${Juri.MOTIVOS.map(m => `<option>${m}</option>`).join('')}
+                            </select>
+                            <button class="btn btn-warning" onclick="agir('excluir', document.getElementById('motivo-exclusao').value)">Excluir jurado</button>
+                        </div>`,
+                    defesa: `<p>Manifestação da <strong>Defesa</strong> (restam ${restam(s.recusadosDefesa)} recusas)</p>
+                        <button class="btn btn-success" onclick="agir('manifestar', 'defesa', 'aceita')">Defesa aceita</button>
+                        <button class="btn btn-danger" onclick="agir('manifestar', 'defesa', 'recusa')">Defesa recusa</button>`,
+                    acusacao: `<p>Manifestação do <strong>Ministério Público</strong> (restam ${restam(s.recusadosAcusacao)} recusas)</p>
+                        <button class="btn btn-success" onclick="agir('manifestar', 'acusacao', 'aceita')">MP aceita</button>
+                        <button class="btn btn-danger" onclick="agir('manifestar', 'acusacao', 'recusa')">MP recusa</button>`,
+                    formado: `<p><strong>✅ Conselho de Sentença formado com ${Juri.VAGAS} jurados.</strong></p>`,
+                    insuficiente: `<p><strong>⚠️ Não há jurados suficientes para completar o Conselho.</strong><br>
+                        O julgamento deve ser adiado, com sorteio de suplentes (CPP, arts. 471 e 464).</p>`
+                };
+                painel.innerHTML = nome + partes[s.fase] + (s.desfazer.length
+                    ? '<div><button class="btn btn-warning btn-desfazer" onclick="agir(\'desfazer\')">↩️ Desfazer última decisão</button></div>' : '');
+            }
+
+            const mostrar = (id, itens, vazio) => {
+                document.getElementById(id).innerHTML = itens.length
+                    ? itens.map(t => `<div class="lista-item">${esc(t)}</div>`).join('')
+                    : `<div style="color: #6c757d; font-style: italic;">${vazio}</div>`;
+            };
+            mostrar('conselho-lista', s ? s.conselho.map((j, i) => `${i + 1}. ${j}`) : [], 'Nenhum jurado definido');
+            mostrar('recusados-defesa', s ? s.recusadosDefesa : [], 'Nenhum jurado recusado');
+            mostrar('recusados-acusacao', s ? s.recusadosAcusacao : [], 'Nenhum jurado recusado');
+            mostrar('impedidos-lista', s ? s.impedidos.map(j => `${j.nome} (${j.motivo})`) : [], 'Nenhum jurado excluído');
+        }
+
+        function baixarTexto(texto, nomeArquivo) {
+            const url = URL.createObjectURL(new Blob([texto], { type: 'text/plain;charset=utf-8' }));
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = nomeArquivo;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function baixarRegistro() {
+            if (!sorteio) return;
+            const processo = document.getElementById('numero-processo').value.trim();
+            const linhas = sorteio.eventos.map((e, i) =>
+                `${i + 1}. ${new Date(e.hora).toLocaleString('pt-BR')} | ${[e.tipo, e.jurado, e.detalhe].filter(Boolean).join(' | ')}`);
+            baixarTexto(`REGISTRO DO SORTEIO\nProcesso: ${processo || 'não informado'}\n\n${linhas.join('\n')}\n`,
+                `REGISTRO_SORTEIO_${processo || 'sem_numero'}.txt`);
+        }
+
+        // ---------- Salvamento neste navegador ----------
+        const CHAVE = 'sorteia_jurado_sessao_v1';
+        let apagando = false;
+
+        function avisar(texto) {
+            const el = document.getElementById('aviso-sessao');
+            el.textContent = texto;
+            el.style.display = 'block';
+        }
+
+        function salvarSessao() {
+            if (apagando) return;
+            const campos = {};
+            document.querySelectorAll('input[id], select[id], textarea[id]').forEach(el => {
+                if (el.id === 'motivo-exclusao') return;
+                campos[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+            });
+            const acusados = Array.from(document.querySelectorAll('.nome-acusado')).map(i => i.value);
+            try {
+                localStorage.setItem(CHAVE, JSON.stringify({ campos, acusados, jurados, presentes, ausentes, justificadas, sorteio }));
+            } catch (e) {
+                avisar('⚠️ Este navegador não está salvando a sessão. Não feche nem recarregue a página antes de baixar a ata e o registro.');
             }
         }
 
-        // Atualizar listas de resultado
-        function atualizarListasResultado() {
-            document.getElementById('conselho-lista').innerHTML = conselho.map((j, i) => 
-                `<div class="lista-item">${i + 1}. ${j}</div>`
-            ).join('');
-            
-            document.getElementById('recusados-defesa').innerHTML = recusadosDefesa.length > 0 
-                ? recusadosDefesa.map(j => `<div class="lista-item">${j}</div>`).join('')
-                : '<div style="color: #6c757d; font-style: italic;">Nenhum jurado recusado</div>';
-                
-            document.getElementById('recusados-acusacao').innerHTML = recusadosAcusacao.length > 0 
-                ? recusadosAcusacao.map(j => `<div class="lista-item">${j}</div>`).join('')
-                : '<div style="color: #6c757d; font-style: italic;">Nenhum jurado recusado</div>';
-                
-            document.getElementById('impedidos-lista').innerHTML = impedidos.length > 0 
-                ? impedidos.map(j => `<div class="lista-item">${j}</div>`).join('')
-                : '<div style="color: #6c757d; font-style: italic;">Nenhum jurado impedido</div>';
+        function restaurarSessao() {
+            let d = null;
+            try { d = JSON.parse(localStorage.getItem(CHAVE)); } catch (e) { /* sem sessão legível */ }
+            if (!d) return;
+            jurados = d.jurados; presentes = d.presentes; ausentes = d.ausentes; justificadas = d.justificadas; sorteio = d.sorteio;
+            criarListaJurados();
+            d.acusados.slice(1).forEach(adicionarAcusado);
+            document.querySelectorAll('.nome-acusado').forEach((el, i) => { el.value = d.acusados[i] || ''; });
+            Object.entries(d.campos).forEach(([id, valor]) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (el.type === 'checkbox') el.checked = valor; else el.value = valor;
+            });
+            [mostrarOAB, mostrarSuplentes, mostrarVitima, mostrarTestemunhas, mostrarDiligencia, mostrarQuesitos, mostrarReplica, mostrarRecurso, mostrarProximaSessao].forEach(f => f());
+            avisar('Sessão anterior recuperada deste navegador. Para começar outra, use "Apagar dados da sessão".');
+        }
+
+        function apagarSessao() {
+            if (!confirm('Apagar todos os dados desta sessão neste navegador?\n\nBaixe antes a ata e o registro do sorteio. Não é possível desfazer.')) return;
+            apagando = true;
+            try { localStorage.removeItem(CHAVE); } catch (e) { /* nada salvo */ }
+            document.getElementById('form-ata').reset();
+            location.reload();
         }
 
         // Funções para mostrar/ocultar campos condicionais
@@ -971,6 +1294,17 @@
             const campo = document.getElementById('campos-diligencia');
             const valor = document.getElementById('ha-diligencia').value;
             campo.classList.toggle('ativo', valor === 'Sim');
+        }
+
+        function mostrarQuesitos() {
+            const campo = document.getElementById('campos-quesitos');
+            const valor = document.getElementById('ha-reclamacao-quesitos').value;
+            campo.classList.toggle('ativo', valor === 'Sim');
+        }
+
+        function usarDecisaoPadrao() {
+            document.getElementById('decisao-recurso').value = 'Recebo o recurso interposto uma vez que estão presentes os pressupostos de admissibilidade. Após a degravação dos registros de áudios desta sessão de julgamento, dê-se vista à parte recorrente para apresentação das razões recursais. Em seguida, dê-se vista à parte recorrida para contrarrazões. Por fim, proceda-se a secretaria com as demais diligências de praxe.';
+            salvarSessao();
         }
 
         function mostrarReplica() {
@@ -1056,10 +1390,31 @@
                 return;
             }
 
-            if (conselho.length === 0) {
-                alert('❌ Realize o sorteio do conselho antes de gerar a ata!');
+            if (!sorteio || sorteio.fase !== 'formado') {
+                alert('❌ O Conselho de Sentença ainda não está formado com 7 jurados. Conclua o sorteio antes de gerar a ata!');
                 return;
             }
+
+            // Fatos que a ata afirma: precisam ser informados, nunca presumidos.
+            const valor = id => document.getElementById(id).value.trim();
+            const pendencias = [];
+            if (!valor('ha-diligencia')) pendencias.push('se houve pedido de diligência ou leitura de peças');
+            if (valor('ha-diligencia') === 'Sim') {
+                if (!valor('qual-diligencia')) pendencias.push('qual diligência foi requerida');
+                if (!valor('diligencia-deferida')) pendencias.push('se a diligência foi deferida');
+                if (!valor('fundamento-diligencia')) pendencias.push('os fundamentos da decisão sobre a diligência');
+            }
+            if (!valor('ha-reclamacao-quesitos')) pendencias.push('se houve reclamação sobre os quesitos');
+            if (valor('ha-reclamacao-quesitos') === 'Sim' && !valor('reclamacao-quesitos')) pendencias.push('o teor da reclamação sobre os quesitos');
+            if (valor('houve-recurso') === 'Sim') {
+                if (!valor('fundamento-recurso')) pendencias.push('o fundamento do recurso');
+                if (!valor('alegacao-recurso')) pendencias.push('a alegação do recorrente');
+            }
+            if (pendencias.length > 0) {
+                alert('❌ Antes de gerar a ata, informe:\n\n- ' + pendencias.join('\n- '));
+                return;
+            }
+            const semPontoFinal = texto => texto.replace(/[.\s]+$/, '');
 
             // Coletar dados do formulário
             const dados = {
@@ -1089,11 +1444,14 @@
                 informantesAcusacao: document.getElementById('informantes-acusacao').value,
                 testemunhasDefesa: document.getElementById('testemunhas-defesa').value,
                 informantesDefesa: document.getElementById('informantes-defesa').value,
-                // Os campos abaixo não existem no seu HTML, adicionei-os aqui para evitar erros, mas você pode removê-los se não for usá-los.
-                haDiligencia: 'Não', 
-                qualDiligencia: '',
-                diligenciaDeferida: '',
-                fundamentoDiligencia: '',
+                haDiligencia: valor('ha-diligencia'),
+                qualDiligencia: semPontoFinal(valor('qual-diligencia')),
+                diligenciaDeferida: valor('diligencia-deferida'),
+                fundamentoDiligencia: semPontoFinal(valor('fundamento-diligencia')),
+                haReclamacaoQuesitos: valor('ha-reclamacao-quesitos'),
+                reclamacaoQuesitos: semPontoFinal(valor('reclamacao-quesitos')),
+                alegacaoRecurso: semPontoFinal(valor('alegacao-recurso')),
+                decisaoRecurso: valor('decisao-recurso'),
                 horaMpInicio: formatarHora(document.getElementById('hora-mp-inicio').value),
                 horaMpFim: formatarHora(document.getElementById('hora-mp-fim').value),
                 pedidoMp: document.getElementById('pedido-mp').value,
@@ -1148,12 +1506,16 @@
             
             ata.push("À medida que os nomes foram sorteados, o MM. Juiz de Direito realizou a leitura em voz alta e, aceitos, compuseram o Conselho de Sentença os seguintes jurados:");
             
-            conselho.forEach((jurado, i) => {
+            sorteio.conselho.forEach((jurado, i) => {
                 ata.push(`${i+1}. ${jurado}`);
             });
             
-            ata.push(`Foram recusados imotivadamente pelo Ministério Público os seguintes jurados: ${recusadosAcusacao.length > 0 ? recusadosAcusacao.join(', ') : 'Nenhum'}.`);
-            ata.push(`Foram recusados imotivadamente pela Defesa os seguintes jurados: ${recusadosDefesa.length > 0 ? recusadosDefesa.join(', ') : 'Nenhum'}.`);
+            ata.push(`Foram recusados imotivadamente pelo Ministério Público os seguintes jurados: ${sorteio.recusadosAcusacao.length > 0 ? sorteio.recusadosAcusacao.join(', ') : 'Nenhum'}.`);
+            ata.push(`Foram recusados imotivadamente pela Defesa os seguintes jurados: ${sorteio.recusadosDefesa.length > 0 ? sorteio.recusadosDefesa.join(', ') : 'Nenhum'}.`);
+            
+            if (sorteio.impedidos.length > 0) {
+                ata.push(`Foram excluídos do sorteio os seguintes jurados: ${sorteio.impedidos.map(j => `${j.nome} (${j.motivo.toLowerCase()})`).join(', ')}.`);
+            }
             
             ata.push('Seguindo, o MM. Juiz Presidente compromissou o Conselho de Sentença lendo a exortação constante do art. 472 do CPP, pela qual cada jurado chamado nominalmente respondeu: "assim o prometo". Os Srs. Jurados receberam os documentos a que alude o art. 472, parágrafo único, do CPP, momento em que o MM. Juiz de Direito explicou a sua natureza jurídica, expressando-se nos seguintes termos:');
             
@@ -1178,7 +1540,7 @@
 
             // Diligência
             if (dados.haDiligencia === "Sim") {
-                ata.push(`Foi requerida diligência probatória ou leitura de peças? Sim. Se sim, qual? ${dados.qualDiligencia} Foi deferida? ${dados.diligenciaDeferida} Por quais fundamentos? ${dados.fundamentoDiligencia}`);
+                ata.push(`Foi requerida diligência probatória ou leitura de peças? Sim. Qual? ${dados.qualDiligencia}. Foi deferida? ${dados.diligenciaDeferida}. Por quais fundamentos? ${dados.fundamentoDiligencia}.`);
             } else {
                 ata.push("Foi requerida diligência probatória ou leitura de peças? Não.");
             }
@@ -1199,7 +1561,10 @@
             }
 
             ata.push("Encerrados os debates, após questionados pelo MM. Juiz de Direito, os jurados informaram que estavam habilitados a julgar o caso penal e que não necessitavam de qualquer outro esclarecimento.");
-            ata.push("Na sequência, uma vez lidos e explicados os quesitos em plenário, nenhuma das partes fez qualquer requerimento ou reclamação. Em seguida, o MM. Juiz de Direito declarou que iria proceder à votação e solicitou que o salão fosse esvaziado para este fim, permanecendo apenas as partes, o Oficial de Justiça e a mim, Diretor de Secretaria.");
+            ata.push(dados.haReclamacaoQuesitos === "Sim"
+                ? `Na sequência, uma vez lidos e explicados os quesitos em plenário, houve o seguinte requerimento ou reclamação: ${dados.reclamacaoQuesitos}.`
+                : "Na sequência, uma vez lidos e explicados os quesitos em plenário, nenhuma das partes fez qualquer requerimento ou reclamação.");
+            ata.push("Em seguida, o MM. Juiz de Direito declarou que iria proceder à votação e solicitou que o salão fosse esvaziado para este fim, permanecendo apenas as partes, o Oficial de Justiça e a mim, Diretor de Secretaria.");
             ata.push("No salão esvaziado, sob sua presidência, após a advertência constante no disposto no artigo 485, § 2º, do Código de Processo Penal, explicou o procedimento a ser seguido e deu início à votação, fazendo o uso de pequenas cédulas, feitas de papel opaco, facilmente dobráveis e que continham as palavras \"sim\" e \"não\".");
             ata.push("Durante a votação, foram utilizadas duas urnas, sendo uma para os votos e a outra para as cédulas não utilizadas. Após cada resposta, verificados os votos e as cédulas não utilizadas, o MM. Juiz de Direito determinou o registro no termo de votação de cada quesito, bem como o resultado do julgamento.");
             
@@ -1212,8 +1577,10 @@
 
             // Recurso
             if (dados.houveRecurso === "Sim") {
-                ata.push(`${dados.quemRecorreu} manifestou, em plenário, a intenção de recorrer da decisão, nos termos do ${dados.fundamentoRecurso}, alegando nulidade posterior à pronúncia.`);
-                ata.push('Decisão: "Recebo o recurso interposto uma vez que estão presentes os pressupostos de admissibilidade. Após a degravação dos registros de áudios desta sessão de julgamento, remetam-se os autos à Defensoria Pública para apresentação das razões recursais. Em seguida, dê-se vista ao Ministério Público para contrarrazões. Por fim, proceda-se a secretaria com as demais diligências de praxe."');
+                ata.push(`${dados.quemRecorreu} ${dados.quemRecorreu === 'Ambas as partes' ? 'manifestaram' : 'manifestou'}, em plenário, a intenção de recorrer da decisão, nos termos do ${dados.fundamentoRecurso}, com a seguinte alegação: ${dados.alegacaoRecurso}.`);
+                if (dados.decisaoRecurso) {
+                    ata.push(`Decisão: "${dados.decisaoRecurso}"`);
+                }
             }
 
             // Próxima data
@@ -1224,15 +1591,7 @@
             }
 
             // Criar e baixar arquivo
-            const textoCompleto = ata.join('\n\n');
-            const blob = new Blob([textoCompleto], { type: 'text/plain;charset=utf-8' });
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `ATA_JURI_${numeroProcesso}.txt`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
+            baixarTexto(ata.join('\n\n'), `ATA_JURI_${numeroProcesso}.txt`);
         }
     </script>
 </body>
