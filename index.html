@@ -6,19 +6,21 @@
     <title>Sistema do Tribunal do Júri - Ceará</title>
     <style>
         /* ===== Tokens primitivos ===== */
+        /* azul-700, azul-800, ouro-500 e cinza-100: medidos no portal do TJCE em 27/12/2026 */
         :root {
-            --verde-50: #edf4f0;
-            --verde-100: #d5e5dc;
-            --verde-700: #1f5a45;
-            --verde-800: #174636;
-            --verde-900: #103327;
+            --azul-50: #ebf1f8;
+            --azul-100: #cfdcec;
+            --azul-700: #093c75;
+            --azul-800: #07305f;
+            --azul-900: #052447;
+            --ouro-500: #bc9029;
             --cinza-0: #ffffff;
-            --cinza-50: #f5f6f5;
-            --cinza-100: #eaecea;
-            --cinza-300: #c9cecb;
-            --cinza-500: #7f8883;
-            --cinza-600: #59625d;
-            --cinza-900: #1a201d;
+            --cinza-50: #f6f7f8;
+            --cinza-100: #efefef;
+            --cinza-300: #c8cdd4;
+            --cinza-500: #7b8592;
+            --cinza-600: #535d69;
+            --cinza-900: #18202a;
             --vinho-50: #f9eeee;
             --vinho-700: #8c2b30;
             --vinho-800: #702126;
@@ -51,11 +53,12 @@
             --cor-texto: var(--cinza-900);
             --cor-texto-2: var(--cinza-600);
             --cor-linha: var(--cinza-300);
-            --cor-primaria: var(--verde-700);
-            --cor-primaria-hover: var(--verde-800);
-            --cor-primaria-ativa: var(--verde-900);
-            --cor-primaria-suave: var(--verde-50);
+            --cor-primaria: var(--azul-700);
+            --cor-primaria-hover: var(--azul-800);
+            --cor-primaria-ativa: var(--azul-900);
+            --cor-primaria-suave: var(--azul-50);
             --cor-sobre-primaria: var(--cinza-0);
+            --cor-destaque: var(--ouro-500); /* só em filetes: não tem contraste para texto */
             --cor-perigo: var(--vinho-700);
             --cor-perigo-hover: var(--vinho-800);
             --cor-perigo-suave: var(--vinho-50);
@@ -64,9 +67,11 @@
             --cor-aviso-texto: var(--ambar-800);
 
             /* ===== Tokens de componente ===== */
-            --topo-fundo: var(--verde-900);
+            --topo-fundo: var(--azul-700);
+            --topo-filete: var(--cor-destaque);
+            --etapa-ativa: var(--cor-destaque);
             --topo-texto: var(--cinza-0);
-            --topo-texto-2: var(--verde-100);
+            --topo-texto-2: var(--azul-100);
             --botao-altura: 44px;
             --botao-raio: var(--raio-p);
             --campo-altura: 44px;
@@ -92,7 +97,7 @@
         :focus-visible { outline: none; box-shadow: var(--foco); }
 
         /* ===== Topo e etapas ===== */
-        .topo { background: var(--topo-fundo); color: var(--topo-texto); }
+        .topo { background: var(--topo-fundo); color: var(--topo-texto); border-bottom: 4px solid var(--topo-filete); }
         .topo .largura {
             display: flex; flex-wrap: wrap; gap: var(--esp-1) var(--esp-5);
             align-items: baseline; justify-content: space-between;
@@ -115,7 +120,7 @@
         .tab strong { display: block; font-weight: 600; }
         .tab span { display: block; font-size: var(--tam-p); font-variant-numeric: tabular-nums; }
         .tab:hover { background: var(--cor-fundo); }
-        .tab.active { color: var(--cor-primaria); border-bottom-color: var(--cor-primaria); }
+        .tab.active { color: var(--cor-primaria); border-bottom-color: var(--etapa-ativa); }
 
         main { padding-block: var(--esp-5) var(--esp-7); }
         .tab-content { display: none; }
@@ -249,7 +254,7 @@
             padding: var(--esp-5); color: inherit; background: var(--cor-superficie);
             border: 1px solid var(--cor-linha); border-radius: var(--cartao-raio);
         }
-        dialog::backdrop { background: rgb(16 51 39 / 0.55); }
+        dialog::backdrop { background: rgb(5 36 71 / 0.55); }
         dialog h2 { font-size: var(--tam-g); margin-bottom: var(--esp-3); }
         #dialogo-texto { white-space: pre-line; overflow-wrap: anywhere; margin-bottom: var(--esp-4); }
         dialog .form-group { margin-bottom: var(--esp-5); }
@@ -837,7 +842,7 @@
         </div>
     </main>
 
-    <footer class="rodape"><div class="largura">Desenvolvido por Murilo Feitosa</div></footer>
+    <footer class="rodape"><div class="largura">Desenvolvido por Murilo Feitosa. Ferramenta de apoio, sem caráter de sistema oficial do TJCE.</div></footer>
 
     <dialog id="dialogo" aria-labelledby="dialogo-titulo">
         <form method="dialog">
